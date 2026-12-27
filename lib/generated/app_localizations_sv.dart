@@ -235,7 +235,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get noTimerLabel => 'Ingen timer';
 
   @override
-  String get appTitle => 'Train Libre';
+  String get appTitle => 'Upstride';
 
   @override
   String get bannerText => 'Rekommendation / Aktuellt pass';
@@ -507,7 +507,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get measurementRightCalf => 'Höger vad';
 
   @override
-  String get drawerMenuTitle => 'Train Libre-meny';
+  String get drawerMenuTitle => 'Upstride-meny';
 
   @override
   String get drawerDashboard => 'Översikt';
@@ -690,7 +690,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get appInitFailed =>
-      'Train Libre kunde inte startas. Dina sparade data har inte raderats. Försök igen.';
+      'Upstride kunde inte startas. Dina sparade data har inte raderats. Försök igen.';
 
   @override
   String get appInitInitializing => 'Initierar...';
@@ -1018,7 +1018,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get shareImportPreview => 'Importera delat objekt';
 
   @override
-  String get shareImportConfirm => 'Importera till Train Libre';
+  String get shareImportConfirm => 'Importera till Upstride';
 
   @override
   String get shareImportSuccess => 'Importerades';
@@ -1061,10 +1061,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get shareTotal => 'Totalt';
 
   @override
-  String get sharedFromTrainLibre => 'Delat från Train Libre';
+  String get sharedFromTrainLibre => 'Delat från Upstride';
 
   @override
-  String get sharedWithTrainLibre => 'Delat med Train Libre';
+  String get sharedWithTrainLibre => 'Delat med Upstride';
 
   @override
   String get shareImageSummary => 'Sammanfattning';
@@ -1292,7 +1292,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String backupFileSubject(String timestamp) {
-    return 'Train Libre-säkerhetskopia - $timestamp';
+    return 'Upstride-säkerhetskopia - $timestamp';
   }
 
   @override
@@ -1942,10 +1942,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get feedbackReportEmailOpenFailed => 'Kunde inte öppna e-postappen.';
 
   @override
-  String get feedbackReportEmailSubject => 'Train Libre feedbackrapport';
+  String get feedbackReportEmailSubject => 'Upstride feedbackrapport';
 
   @override
-  String get feedbackReportReportTitle => 'Train Libre feedbackrapport';
+  String get feedbackReportReportTitle => 'Upstride feedbackrapport';
 
   @override
   String get feedbackReportReportGeneratedAt => 'Skapad';
@@ -1995,7 +1995,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get date_and_time_of_measurement => 'Datum och tid för mätning';
 
   @override
-  String get onbWelcomeTitle => 'Välkommen till Train Libre';
+  String get onbWelcomeTitle => 'Välkommen till Upstride';
 
   @override
   String get onbWelcomeBody =>
@@ -2013,7 +2013,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get onbPrivacyBody =>
-      'Train Libre lagrar uppgifter främst på enheten. Valfria funktioner kan skicka eller kopiera data utanför enheten.';
+      'Upstride lagrar uppgifter främst på enheten. Valfria funktioner kan skicka eller kopiera data utanför enheten.';
 
   @override
   String get onbFinishTitle => 'Allt klart';
@@ -2199,11 +2199,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Ange lösenord för att importera säkerhetskopia';
 
   @override
-  String get dataManagementBackupTitle => 'Train Libre-säkerhetskopia';
+  String get dataManagementBackupTitle => 'Upstride-säkerhetskopia';
 
   @override
   String get dataManagementBackupDescription =>
-      'Säkerhetskopiera eller återställ dina Train Libre-poster och förhandsvisningsbilder. Originalfoton stannar kvar på den här enheten.';
+      'Säkerhetskopiera eller återställ dina Upstride-poster och förhandsvisningsbilder. Originalfoton stannar kvar på den här enheten.';
 
   @override
   String get exportEncrypted => 'Exportera krypterat';
@@ -2289,7 +2289,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get autoBackupRequestAccessSubtitle =>
-      'För att automatiskt säkerhetskopiera dina data behöver Train Libre åtkomst till en mapp som du väljer. Dina säkerhetskopior sparas där.';
+      'För att automatiskt säkerhetskopiera dina data behöver Upstride åtkomst till en mapp som du väljer. Dina säkerhetskopior sparas där.';
 
   @override
   String get snackbarAutoBackupSuccess => 'Automatisk säkerhetskopia skapad.';
@@ -2324,7 +2324,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get localDataDeletionSuccessBody =>
-      'Train Libre återgår nu till sitt ursprungliga startläge.';
+      'Upstride återgår nu till sitt ursprungliga startläge.';
 
   @override
   String get localDataDeletionFailed =>
@@ -2801,7 +2801,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsMaterialColorsSubtitle =>
-      'Använd dynamiska systemfärger (Material You) istället för Train Libres varumärkesaccent';
+      'Använd dynamiska systemfärger (Material You) istället för Upstrides varumärkesaccent';
 
   @override
   String get settingsAppColorTitle => 'Appfärg';
@@ -2811,7 +2811,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Välj en accentfärg som anpassas efter ljust och mörkt läge.';
 
   @override
-  String get appColorPresetTrainLibre => 'Train Libre';
+  String get appColorPresetTrainLibre => 'Upstride';
 
   @override
   String get appColorPresetMonochrome => 'Svartvitt';
@@ -3018,7 +3018,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get resumeButton => 'Återuppta';
 
   @override
-  String get onboardingWelcomeTitle => 'Välkommen till Train Libre';
+  String get onboardingWelcomeTitle => 'Välkommen till Upstride';
 
   @override
   String get onboardingWelcomeSubtitle =>
@@ -3029,7 +3029,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get onboardingMissionBody =>
-      'Train Libre är byggd för engagerade naturliga kroppsbyggare som kräver vetenskapligt baserade, datadrivna framsteg.';
+      'Upstride är byggd för engagerade naturliga kroppsbyggare som kräver vetenskapligt baserade, datadrivna framsteg.';
 
   @override
   String get onboardingFeatureWorkoutTitle => 'Träningslogg';
@@ -3105,7 +3105,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get onboardingDobUnderageError =>
-      'Du måste vara minst 16 år för att använda Train Libre.';
+      'Du måste vara minst 16 år för att använda Upstride.';
 
   @override
   String get onboardingWeightTitle => 'Nuvarande vikt';
@@ -3160,7 +3160,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get onboardingAiHealthSubtitle =>
-      'Valfri konfiguration: ställ in AI-måltidsregistrering med BYOK (Bring Your Own Key) och välj vilka hälsodata Train Libre får läsa.';
+      'Valfri konfiguration: ställ in AI-måltidsregistrering med BYOK (Bring Your Own Key) och välj vilka hälsodata Upstride får läsa.';
 
   @override
   String get onboardingOpenSettings => 'Öppna';
@@ -5278,7 +5278,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adaptiveExtraCardioHelp =>
-      'Inkludera jogging, löpning, cykling, simning eller andra konditionspass som inte loggas som pass i Train Libre.';
+      'Inkludera jogging, löpning, cykling, simning eller andra konditionspass som inte loggas som pass i Upstride.';
 
   @override
   String get onboardingAdaptiveGoalTitle => 'Adaptiv näringsrekommendation';
@@ -5779,7 +5779,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get pulseMethodNote =>
-      'Train Libre använder vilopuls från Apple Hälsa eller Health Connect när den finns tillgänglig. Annars uppskattas vilopulsen från hjärtfrekvensmätningarna.';
+      'Upstride använder vilopuls från Apple Hälsa eller Health Connect när den finns tillgänglig. Annars uppskattas vilopulsen från hjärtfrekvensmätningarna.';
 
   @override
   String pulseSampleCount(int count) {
@@ -5910,11 +5910,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get healthExportAppleHealthSubtitle =>
-      'Envägsexport till Apple Hälsa. Train Libre läser endast sina egna exporterade poster så att ändringar säkert kan ersätta dem.';
+      'Envägsexport till Apple Hälsa. Upstride läser endast sina egna exporterade poster så att ändringar säkert kan ersätta dem.';
 
   @override
   String get healthExportHealthConnectSubtitle =>
-      'Envägsexport från Train Libre till Health Connect';
+      'Envägsexport från Upstride till Health Connect';
 
   @override
   String get healthExportAppleHealthStatusTitle =>
@@ -5930,7 +5930,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get healthConnectWeightImportSubtitle =>
-      'Importera vikt- och kroppsfettvärden från vågar och andra appar. Poster från Train Libre ignoreras.';
+      'Importera vikt- och kroppsfettvärden från vågar och andra appar. Poster från Upstride ignoreras.';
 
   @override
   String get appleHealthWeightImportTitle =>
@@ -5938,7 +5938,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get appleHealthWeightImportSubtitle =>
-      'Importera vikt, kroppsfett och midjemått från Apple Hälsa. Poster från Train Libre ignoreras.';
+      'Importera vikt, kroppsfett och midjemått från Apple Hälsa. Poster från Upstride ignoreras.';
 
   @override
   String get healthConnectWeightImportReady =>
@@ -6186,7 +6186,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get scannerToggleFlash => 'Växla ficklampa';
 
   @override
-  String get about_train_libre => 'Om Train Libre';
+  String get about_train_libre => 'Om Upstride';
 
   @override
   String get legal_notice => 'Juridisk information';
@@ -6227,7 +6227,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get health_permission_dialog_body =>
-      'Train Libre använder stegdata för daglig och veckovis statistik. Importerad data kan också ingå i säkerhetskopior eller delas med AI när du använder den funktionen. Hantera hälsoåtkomst i enhetens inställningar.';
+      'Upstride använder stegdata för daglig och veckovis statistik. Importerad data kan också ingå i säkerhetskopior eller delas med AI när du använder den funktionen. Hantera hälsoåtkomst i enhetens inställningar.';
 
   @override
   String get health_permission_continue => 'Fortsätt';
@@ -6256,7 +6256,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String legal_update_body(String version) {
-    return 'Vi har uppdaterat vår integritetspolicy och våra användarvillkor (version $version). Bekräfta de uppdaterade villkoren för att fortsätta använda Train Libre. All din befintliga data ligger säkert kvar på din enhet.';
+    return 'Vi har uppdaterat vår integritetspolicy och våra användarvillkor (version $version). Bekräfta de uppdaterade villkoren för att fortsätta använda Upstride. All din befintliga data ligger säkert kvar på din enhet.';
   }
 
   @override
@@ -6416,7 +6416,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get infoTdeeTechnicalExplanation =>
-      'Train Libre uppskattar underhållsbehovet som ett dynamiskt dolt tillstånd med ett rekursivt Kalman-filter. Veckovis processosäkerhet låter uppskattningen följa verkliga metaboliska förändringar, medan observationsosäkerhet begränsar reaktioner på vätskevikt och ofullständiga loggar. En separat begränsad förloppsregulator kan justera kalorimålet efter två konsekventa taktavvikelser utan att ändra underhållsuppskattningen.';
+      'Upstride uppskattar underhållsbehovet som ett dynamiskt dolt tillstånd med ett rekursivt Kalman-filter. Veckovis processosäkerhet låter uppskattningen följa verkliga metaboliska förändringar, medan observationsosäkerhet begränsar reaktioner på vätskevikt och ofullständiga loggar. En separat begränsad förloppsregulator kan justera kalorimålet efter två konsekventa taktavvikelser utan att ändra underhållsuppskattningen.';
 
   @override
   String get infoRecoveryTitle => 'Muskelåterhämtningsberäkning';
@@ -6986,7 +6986,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get statisticsActiveGapTitle => 'Ingen data tillgänglig';
 
   @override
-  String get reviewPromptTitle => 'Gillar du Train Libre?';
+  String get reviewPromptTitle => 'Gillar du Upstride?';
 
   @override
   String get reviewPromptSubtitle =>
@@ -7029,17 +7029,17 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get telemetryDeleteDialogBody =>
-      'Train Libre kommer att försöka återställa lokala telemetriidentifierare och räknare samt begära radering från PostHog. Begäran kan misslyckas, bekräftar inte radering på serversidan och kanske inte omfattar äldre identifierare eller säkerhetskopior.';
+      'Upstride kommer att försöka återställa lokala telemetriidentifierare och räknare samt begära radering från PostHog. Begäran kan misslyckas, bekräftar inte radering på serversidan och kanske inte omfattar äldre identifierare eller säkerhetskopior.';
 
   @override
   String get telemetryDeleteConfirmButton => 'Radera data nu';
 
   @override
-  String get telemetryConsentTitle => 'Hjälp till att förbättra Train Libre?';
+  String get telemetryConsentTitle => 'Hjälp till att förbättra Upstride?';
 
   @override
   String get telemetryConsentBody =>
-      'Train Libre byggs oberoende av en enskild utvecklare, utan konton och utan reklam. Om du vill kan du dela pseudonymiserad användningsstatistik. Den hjälper mig att förstå vilka funktioner som används och var appen kan förbättras.';
+      'Upstride byggs oberoende av en enskild utvecklare, utan konton och utan reklam. Om du vill kan du dela pseudonymiserad användningsstatistik. Den hjälper mig att förstå vilka funktioner som används och var appen kan förbättras.';
 
   @override
   String get telemetryConsentPointAnonymous =>
@@ -7047,7 +7047,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get telemetryConsentPointNotSold =>
-      'Ingen reklam i appen: Train Libre visar inga annonser. Användningshändelser skickas för appstatistik; bearbetning och lagring beror på tjänstens konfiguration.';
+      'Ingen reklam i appen: Upstride visar inga annonser. Användningshändelser skickas för appstatistik; bearbetning och lagring beror på tjänstens konfiguration.';
 
   @override
   String get telemetryConsentPointRevocable =>
@@ -7307,7 +7307,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get voicePermissionBody =>
-      'För att diktera en måltid behöver Train Libre mikrofonen medan du håller in knappen samt taligenkänning för att omvandla det du sagt till text. Igenkänningen körs på din enhet när det är möjligt. Inget spelas in eller sparas.';
+      'För att diktera en måltid behöver Upstride mikrofonen medan du håller in knappen samt taligenkänning för att omvandla det du sagt till text. Igenkänningen körs på din enhet när det är möjligt. Inget spelas in eller sparas.';
 
   @override
   String get voicePermissionContinue => 'Fortsätt';
@@ -7888,7 +7888,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get progressionPromptDescription =>
-      'Train Libre hittade tidigare träningsdata för din träning. Den progressiva motorn kan automatiskt föreslå lämplig vikt för ditt nästa set och anpassa din progression stegvis.';
+      'Upstride hittade tidigare träningsdata för din träning. Den progressiva motorn kan automatiskt föreslå lämplig vikt för ditt nästa set och anpassa din progression stegvis.';
 
   @override
   String get progressionPromptFeatureSmartWeights =>
@@ -8089,7 +8089,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalDriverSettingDescription =>
-      'Train Libre använder detta mål för att anpassa dina dagliga kalori- och makromål.';
+      'Upstride använder detta mål för att anpassa dina dagliga kalori- och makromål.';
 
   @override
   String get goalPresetLoseWeight => 'Gå ner i vikt';
@@ -8192,7 +8192,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalStep4Description =>
-      'Ett måldatum är helt valfritt. Train Libre sätter dig aldrig under press.';
+      'Ett måldatum är helt valfritt. Upstride sätter dig aldrig under press.';
 
   @override
   String get goalNoDeadlineOption => 'Inget måldatum';
@@ -8208,7 +8208,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalStep5Description =>
-      'När börjar eller började detta mål? Train Libre letar automatiskt upp startmätningen.';
+      'När börjar eller började detta mål? Upstride letar automatiskt upp startmätningen.';
 
   @override
   String get goalStartDateLabel => 'Startdatum';
@@ -8235,7 +8235,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalStepBaselineDescription =>
-      'När börjar det här målet? Train Libre använder din vikt detta datum som utgångspunkt.';
+      'När börjar det här målet? Upstride använder din vikt detta datum som utgångspunkt.';
 
   @override
   String get goalStepTargetWeightQuestion => 'Vad är din målvikt?';
@@ -8384,7 +8384,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get noActiveGoalSubtitle =>
-      'Train Libre fungerar helt utan förinställda mål.';
+      'Upstride fungerar helt utan förinställda mål.';
 
   @override
   String get noActiveGoalDescription =>
@@ -9120,7 +9120,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get estimatedOneRepMaxInfoDetails =>
-      'Train Libre uppskattar enrepetitionsmaximum (1RM) från effektiv setbelastning med Brzyckis formel: 1RM = effektiv belastning × (36 / (37 − repetitioner)). Set med fler än 12 repetitioner används inte. Detta förblir en uppskattning; individuell teknik och dagsform kan skilja sig från beräkningen.';
+      'Upstride uppskattar enrepetitionsmaximum (1RM) från effektiv setbelastning med Brzyckis formel: 1RM = effektiv belastning × (36 / (37 − repetitioner)). Set med fler än 12 repetitioner används inte. Detta förblir en uppskattning; individuell teknik och dagsform kan skilja sig från beräkningen.';
 
   @override
   String get setTimerStart => 'Starta timer';
@@ -9677,7 +9677,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get aiAssistantUpdateIntroExampleQuestion =>
-      'Vad kan den nya AI-chatten göra i Train Libre?';
+      'Vad kan den nya AI-chatten göra i Upstride?';
 
   @override
   String get aiAssistantUpdateIntroExampleAnswer =>

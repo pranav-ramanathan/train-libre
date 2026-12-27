@@ -955,7 +955,7 @@ class _RecommendationActions extends StatelessWidget {
       alignment: WrapAlignment.start,
       children: [
         SizedBox(
-          width: 168,
+          width: double.infinity,
           child: AppButton.secondary(
             onPressed: isRecalculating ? null : onRecalculate,
             label: isRecalculating
@@ -968,7 +968,7 @@ class _RecommendationActions extends StatelessWidget {
           ),
         ),
         SizedBox(
-          width: 168,
+          width: double.infinity,
           child: AppButton.primary(
             onPressed: isApplying ? null : onApply,
             label: isApplying

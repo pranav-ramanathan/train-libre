@@ -1,210 +1,252 @@
-// lib/widgets/nutrition_summary_widget.dart
-
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../generated/app_localizations.dart';
-import '../../domain/models/daily_nutrition.dart';
 import '../../../../services/unit_service.dart';
-import '../../../../util/design_constants.dart';
-import '../../../../widgets/common/glass_progress_bar.dart';
+import '../../../../theme/app_colors.dart';
+import '../../../../widgets/common/app_button.dart';
+import '../../../../widgets/common/summary_card.dart';
+import '../../domain/models/daily_nutrition.dart';
 
-/// A comprehensive summary widget for daily nutrition and macro tracking.
-///
-/// Displays multiple [GlassProgressBar]s in a grid-like layout for calories,
-/// water, protein, carbs, and fats. Can be expanded to show sub-macros like sugar.
+/// The selected diary day's totals. Values stay visible above a target and
+/// when no target has been set. Only the length of a meter is capped.
 class NutritionSummaryWidget extends StatelessWidget {
-  /// The daily nutrition data to display.
   final DailyNutrition nutritionData;
-
-  /// Whether to show the expanded set of macros (e.g., sugar, fiber, salt, caffeine).
   final bool isExpandedView;
-  final bool showSugarInOverview;
   final String extraNutrient;
-
-  /// Localization instance for labels.
   final AppLocalizations l10n;
+  final Widget? dayOptions;
+  final VoidCallback? onAddFood;
 
   const NutritionSummaryWidget({
     super.key,
     required this.nutritionData,
     this.isExpandedView = false,
-    this.showSugarInOverview = false,
     this.extraNutrient = 'fiber',
     required this.l10n,
+    this.dayOptions,
+    this.onAddFood,
   });
-
-  Widget _buildExtraNutrientBar(
-    AppLocalizations l10n,
-    DailyNutrition nutritionData,
-  ) {
-    final key = extraNutrient.toLowerCase();
-    if (key == 'sugar') {
-      return GlassProgressBar(
-        label: l10n.sugar,
-        unit: 'g',
-        value: nutritionData.sugar,
-        target: nutritionData.targetSugar.toDouble(),
-        color: Colors.pink.shade200,
-      );
-    } else if (key == 'salt') {
-      return GlassProgressBar(
-        label: l10n.salt,
-        unit: 'g',
-        value: nutritionData.salt,
-        target: nutritionData.targetSalt.toDouble(),
-        color: Colors.grey.shade500,
-      );
-    } else {
-      return GlassProgressBar(
-        label: l10n.fiber,
-        unit: 'g',
-        value: nutritionData.fiber,
-        target: nutritionData.targetFiber.toDouble(),
-        color: Colors.brown.shade400,
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
-    final unitService = context.watch<UnitService>();
+    final units = context.watch<UnitService>();
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final macros = theme.extension<MacroColors>();
+    final data = nutritionData;
+    final extra = extraNutrient.toLowerCase();
+    final stacked =
+        MediaQuery.textScalerOf(context).scale(13) > 16 ||
+        MediaQuery.sizeOf(context).width < 360;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    Widget meter(num value, num target, Color color, {double height = 6}) {
+      final fraction = target > 0 ? (value / target).clamp(0.0, 1.0) : 0.0;
+      return ExcludeSemantics(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: fraction, end: fraction),
+          duration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          builder: (context, progress, _) => LinearProgressIndicator(
+            value: progress,
+            minHeight: height,
+            color: color,
+            backgroundColor: colors.onSurface.withValues(alpha: .08),
+            borderRadius: BorderRadius.circular(height),
+          ),
+        ),
+      );
+    }
+
+    Widget nutrient(
+      String label,
+      num value,
+      num target,
+      Color color, {
+      String unit = 'g',
+    }) {
+      final name = Text(
+        label,
+        style: theme.textTheme.bodyMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+      );
+      final amount = Text(
+        '${value.round()}${target > 0 ? ' / ${target.round()}' : ''} $unit',
+        textAlign: TextAlign.end,
+        style: theme.textTheme.bodySmall?.copyWith(
+          fontFamily: 'Geist Mono',
+          fontSize: 12,
+          color: colors.onSurfaceVariant,
+        ),
+      );
+      return MergeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
             children: [
-              Expanded(
-                flex: 1,
-                child: Column(
-                  children: [
+              Row(
+                children: [
+                  Expanded(flex: 3, child: name),
+                  if (!stacked)
                     Expanded(
-                      child: GlassProgressBar(
-                        label: l10n.calories,
-                        unit: 'kcal',
-                        value: nutritionData.calories.toDouble(),
-                        target: nutritionData.targetCalories.toDouble(),
-                        color: Colors.orange,
+                      flex: 4,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: meter(value, target, color),
                       ),
                     ),
-                    const SizedBox(height: DesignConstants.spacingS),
-                    Expanded(
-                      child: GlassProgressBar(
-                        label: l10n.water,
-                        unit: unitService.suffixFor(UnitDimension.liquid),
-                        value: unitService.convertDisplayValue(
-                          nutritionData.water.toDouble(),
-                          UnitDimension.liquid,
-                        ),
-                        target: unitService.convertDisplayValue(
-                          nutritionData.targetWater.toDouble(),
-                          UnitDimension.liquid,
-                        ),
-                        color: Colors.blue,
-                      ),
-                    ),
-                    if (!isExpandedView) ...[
-                      const SizedBox(height: DesignConstants.spacingS),
-                      Expanded(
-                        child: _buildExtraNutrientBar(l10n, nutritionData),
-                      ),
-                    ],
-                  ],
-                ),
+                  Expanded(flex: 5, child: amount),
+                ],
               ),
-              const SizedBox(width: DesignConstants.spacingS),
-              Expanded(
-                flex: 1,
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: GlassProgressBar(
-                        label: l10n.protein,
-                        unit: 'g',
-                        value: nutritionData.protein.toDouble(),
-                        target: nutritionData.targetProtein.toDouble(),
-                        color: DesignConstants.brandRedColor,
-                      ),
-                    ),
-                    const SizedBox(height: DesignConstants.spacingS),
-                    Expanded(
-                      child: GlassProgressBar(
-                        label: l10n.carbs,
-                        unit: 'g',
-                        value: nutritionData.carbs.toDouble(),
-                        target: nutritionData.targetCarbs.toDouble(),
-                        color: Colors.green.shade400,
-                      ),
-                    ),
-                    const SizedBox(height: DesignConstants.spacingS),
-                    Expanded(
-                      child: GlassProgressBar(
-                        label: l10n.fat,
-                        unit: 'g',
-                        value: nutritionData.fat.toDouble(),
-                        target: nutritionData.targetFat.toDouble(),
-                        color: Colors.purple.shade300,
-                      ),
-                    ),
-                  ],
-                ),
+              if (stacked) ...[
+                const SizedBox(height: 6),
+                meter(value, target, color),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+
+    return SummaryCard(
+      padding: const EdgeInsets.all(20),
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Image.asset(
+                'assets/upstride/shoe.png',
+                width: 52,
+                height: 52,
+                filterQuality: FilterQuality.none,
+                excludeFromSemantics: true,
               ),
-              if (isExpandedView) ...[
-                const SizedBox(width: DesignConstants.spacingS),
-                Expanded(
-                  flex: 1,
+              const SizedBox(width: 14),
+              Expanded(
+                child: MergeSemantics(
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: GlassProgressBar(
-                          label: l10n.sugar,
-                          unit: 'g',
-                          value: nutritionData.sugar,
-                          target: nutritionData.targetSugar.toDouble(),
-                          color: Colors.pink.shade200,
+                      Text(
+                        l10n.calories,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                      const SizedBox(height: DesignConstants.spacingS),
-                      Expanded(
-                        child: GlassProgressBar(
-                          label: l10n.fiber,
-                          unit: 'g',
-                          value: nutritionData.fiber,
-                          target: nutritionData.targetFiber.toDouble(),
-                          color: Colors.brown.shade400,
-                        ),
-                      ),
-                      const SizedBox(height: DesignConstants.spacingS),
-                      Expanded(
-                        child: GlassProgressBar(
-                          label: l10n.salt,
-                          unit: 'g',
-                          value: nutritionData.salt,
-                          target: nutritionData.targetSalt.toDouble(),
-                          color: Colors.grey.shade500,
-                        ),
-                      ),
-                      const SizedBox(height: DesignConstants.spacingS),
-                      Expanded(
-                        child: GlassProgressBar(
-                          label: l10n.supplement_caffeine,
-                          unit: 'mg',
-                          value: nutritionData.caffeine,
-                          target: nutritionData.targetCaffeine.toDouble(),
-                          color: Colors.brown,
+                      Text.rich(
+                        TextSpan(
+                          text: '${data.calories}',
+                          style: TextStyle(
+                            fontFamily: 'Headline Serif',
+                            fontSize: 32,
+                            height: 1.12,
+                            letterSpacing: -.9,
+                            color: colors.onSurface,
+                          ),
+                          children: [
+                            TextSpan(
+                              text: data.targetCalories > 0
+                                  ? ' / ${data.targetCalories} kcal'
+                                  : ' kcal',
+                              style: TextStyle(
+                                fontFamily: 'Open Runde',
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                letterSpacing: 0,
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
                 ),
-              ],
+              ),
+              ?dayOptions,
             ],
           ),
-        ),
-      ],
+          const SizedBox(height: 14),
+          meter(data.calories, data.targetCalories, colors.primary, height: 8),
+          const SizedBox(height: 12),
+          nutrient(
+            l10n.protein,
+            data.protein,
+            data.targetProtein,
+            macros?.protein ?? Colors.red,
+          ),
+          nutrient(
+            l10n.carbs,
+            data.carbs,
+            data.targetCarbs,
+            macros?.carbs ?? Colors.green,
+          ),
+          nutrient(
+            l10n.fat,
+            data.fat,
+            data.targetFat,
+            macros?.fat ?? Colors.purple,
+          ),
+          nutrient(
+            l10n.water,
+            units.convertDisplayValue(
+              data.water.toDouble(),
+              UnitDimension.liquid,
+            ),
+            units.convertDisplayValue(
+              data.targetWater.toDouble(),
+              UnitDimension.liquid,
+            ),
+            macros?.water ?? Colors.blue,
+            unit: units.suffixFor(UnitDimension.liquid),
+          ),
+          if (isExpandedView || extra == 'sugar')
+            nutrient(
+              l10n.sugar,
+              data.sugar,
+              data.targetSugar,
+              macros?.sugar ?? Colors.pink,
+            ),
+          if (isExpandedView || (extra != 'sugar' && extra != 'salt'))
+            nutrient(
+              l10n.fiber,
+              data.fiber,
+              data.targetFiber,
+              macros?.fiber ?? Colors.brown,
+            ),
+          if (isExpandedView || extra == 'salt')
+            nutrient(
+              l10n.salt,
+              data.salt,
+              data.targetSalt,
+              macros?.salt ?? Colors.grey,
+            ),
+          if (isExpandedView)
+            nutrient(
+              l10n.supplement_caffeine,
+              data.caffeine,
+              data.targetCaffeine,
+              macros?.caffeine ?? Colors.brown,
+              unit: 'mg',
+            ),
+          if (onAddFood != null) ...[
+            const SizedBox(height: 12),
+            AppButton.primary(
+              icon: LucideIcons.plus,
+              label: l10n.mealsAddToDiary,
+              onPressed: onAddFood,
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

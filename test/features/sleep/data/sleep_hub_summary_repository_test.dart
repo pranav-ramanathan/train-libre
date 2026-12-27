@@ -15,7 +15,7 @@ SleepRawIngestionBatch _batchForNight({
   required double bpm,
   required int awakeMinutes,
 }) {
-  final start = DateTime.utc(2026, 3, 1 + index, startHour, startMinute);
+  final start = DateTime(2026, 3, 1 + index, startHour, startMinute).toUtc();
   final end = start.add(Duration(hours: durationHours));
   final awakeStart = start.add(const Duration(hours: 3));
   final awakeEnd = awakeStart.add(Duration(minutes: awakeMinutes));
@@ -90,7 +90,7 @@ void main() {
 
     test('fetchSummary returns empty summary with hasData == false when database is empty', () async {
       final summary = await repository.fetchSummary(
-        endDate: DateTime.utc(2026, 3, 10),
+        endDate: DateTime(2026, 3, 10),
         daysBack: 7,
       );
 
@@ -119,13 +119,13 @@ void main() {
         );
 
         final summaryZero = await repository.fetchSummary(
-          endDate: DateTime.utc(2026, 3, 2),
+          endDate: DateTime(2026, 3, 2),
           daysBack: 0,
         );
         expect(summaryZero.hasData, isFalse);
 
         final summaryNeg = await repository.fetchSummary(
-          endDate: DateTime.utc(2026, 3, 2),
+          endDate: DateTime(2026, 3, 2),
           daysBack: -5,
         );
         expect(summaryNeg.hasData, isFalse);
@@ -145,7 +145,7 @@ void main() {
       );
 
       final summary = await repository.fetchSummary(
-        endDate: DateTime.utc(2026, 3, 2),
+        endDate: DateTime(2026, 3, 2),
         daysBack: 1,
       );
 
@@ -157,8 +157,7 @@ void main() {
       expect(summary.averageDuration, const Duration(hours: 7, minutes: 50));
 
       // Circular bedtime checks
-      final startUtc = DateTime.utc(2026, 3, 1, 22, 30);
-      final localStart = startUtc.toLocal();
+      final localStart = DateTime(2026, 3, 1, 22, 30);
       final expectedBedtimeMinutes = localStart.hour * 60 + localStart.minute;
       expect(summary.averageBedtimeMinutes, expectedBedtimeMinutes);
 
@@ -202,7 +201,7 @@ void main() {
         );
 
         final summary = await repository.fetchSummary(
-          endDate: DateTime.utc(2026, 3, 4),
+          endDate: DateTime(2026, 3, 4),
           daysBack: 4,
         );
 
@@ -223,11 +222,8 @@ void main() {
 
     test('fetchSummary resolves bedtime circular mean around midnight crossings correctly', () async {
       // Let's seed two nights with bedtimes crossing midnight on separate days (e.g. index 0 and 2)
-      final start1 = DateTime.utc(2026, 3, 1, 23, 30);
-      final start2 = DateTime.utc(2026, 3, 3, 0, 30);
-
-      final local1 = start1.toLocal();
-      final local2 = start2.toLocal();
+      final local1 = DateTime(2026, 3, 1, 23, 30);
+      final local2 = DateTime(2026, 3, 3, 0, 30);
 
       final m1 = local1.hour * 60 + local1.minute;
       final m2 = local2.hour * 60 + local2.minute;
@@ -255,7 +251,7 @@ void main() {
       );
 
       final summary = await repository.fetchSummary(
-        endDate: DateTime.utc(2026, 3, 5),
+        endDate: DateTime(2026, 3, 5),
         daysBack: 5,
       );
 
@@ -296,7 +292,7 @@ void main() {
       ''');
 
       final summary = await repository.fetchSummary(
-        endDate: DateTime.utc(2026, 3, 2),
+        endDate: DateTime(2026, 3, 2),
         daysBack: 1,
       );
 

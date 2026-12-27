@@ -2,15 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../util/design_constants.dart';
 
-/// A standardized section header enforcing the perfected diary screen style:
-/// muted, uppercase, bold text with 1.0 letter spacing.
-///
-/// This replaces the duplicated `_buildSectionTitle` methods scattered across
-/// 20+ screen files, ensuring consistent visual hierarchy app-wide.
-///
-/// By default, the text is automatically uppercased. Set [autoUpperCase] to
-/// `false` if the label string is already uppercased (e.g. from a localization
-/// key ending in `CL` / `CAPSLOCK`).
+/// Compact section labels keep the heading hierarchy clear on narrow screens.
 class AppSectionHeader extends StatelessWidget {
   /// The section title text.
   final String title;
@@ -59,10 +51,10 @@ class AppSectionHeader extends StatelessWidget {
     final titleTextWidget = Text(
       displayText,
       style: theme.textTheme.labelMedium?.copyWith(
-        fontSize: 14.0,
+        fontSize: 12.0,
         color: theme.colorScheme.onSurfaceVariant,
-        fontWeight: FontWeight.w600,
-        letterSpacing: DesignConstants.sectionHeaderLetterSpacing,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.8,
       ),
     );
 

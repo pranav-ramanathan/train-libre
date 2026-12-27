@@ -211,7 +211,7 @@ void main() {
     service.dispose();
   });
 
-  testWidgets('an existing app button updates when glass preferences change', (
+  testWidgets('an existing glass pill updates when glass preferences change', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
@@ -222,10 +222,8 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider<ThemeService>.value(
         value: service,
-        child: MaterialApp(
-          home: Scaffold(
-            body: AppButton.primary(label: 'Save', onPressed: () {}),
-          ),
+        child: const MaterialApp(
+          home: Scaffold(body: GlassPillButton(child: Text('Save'))),
         ),
       ),
     );
@@ -241,5 +239,38 @@ void main() {
     expect(after.glassColor.a, lessThan(before.glassColor.a));
     await tester.pumpWidget(const SizedBox.shrink());
     service.dispose();
+  });
+
+  testWidgets('primary actions use solid theme colors without glass', (
+    tester,
+  ) async {
+    final theme = ThemeData.light();
+    var taps = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: Scaffold(
+          body: AppButton.primary(label: 'Save', onPressed: () => taps++),
+        ),
+      ),
+    );
+    expect(find.byType(AdaptiveGlass), findsNothing);
+    expect(find.byType(BackdropFilter), findsNothing);
+    final surface = tester.widget<Container>(
+      find.descendant(
+        of: find.byType(AppButton),
+        matching: find.byType(Container),
+      ),
+    );
+    expect(
+      (surface.decoration! as BoxDecoration).color,
+      theme.colorScheme.primary,
+    );
+    expect(
+      tester.widget<Text>(find.text('Save')).style!.color,
+      theme.colorScheme.onPrimary,
+    );
+    await tester.tap(find.text('Save'));
+    expect(taps, 1);
   });
 }

@@ -324,14 +324,17 @@ class WeeklyIntakeVsTargetChart extends StatelessWidget {
         const SizedBox(height: 6),
 
         // Bottom Label (Weekday or "Ziel")
-        Text(
-          bottomLabel,
-          style: theme.textTheme.labelSmall?.copyWith(
-            fontWeight: isTarget ? FontWeight.bold : FontWeight.w600,
-            fontSize: isTarget ? 10.5 : 10,
-            color: isTarget
-                ? theme.colorScheme.primary
-                : theme.colorScheme.onSurface.withValues(alpha: 0.7),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            bottomLabel,
+            style: theme.textTheme.labelSmall?.copyWith(
+              fontWeight: isTarget ? FontWeight.bold : FontWeight.w600,
+              fontSize: isTarget ? 10.5 : 10,
+              color: isTarget
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.onSurface.withValues(alpha: 0.7),
+            ),
           ),
         ),
       ],

@@ -28,8 +28,9 @@ void main() {
     await db.close();
   });
 
+  // The stored night key follows the local wake date, even when timestamps are UTC.
   Future<void> seed() async {
-    final importedAt = DateTime.utc(2026, 3, 1, 8);
+    final importedAt = DateTime(2026, 3, 1, 8).toUtc();
     await rawDao.upsert(
       SleepRawImportCompanion(
         id: 'raw-1',
@@ -48,8 +49,8 @@ void main() {
         sourceRecordHash: 'hash-session-1',
         normalizationVersion: 'n1',
         sessionType: 'mainSleep',
-        startedAt: DateTime.utc(2026, 2, 28, 22),
-        endedAt: DateTime.utc(2026, 3, 1, 6),
+        startedAt: DateTime(2026, 2, 28, 22).toUtc(),
+        endedAt: DateTime(2026, 3, 1, 6).toUtc(),
         importedAt: importedAt,
         normalizedAt: importedAt,
       ),
@@ -65,7 +66,7 @@ void main() {
         nightDate: '2026-03-01',
         score: 80,
         totalSleepMinutes: 420,
-        analyzedAt: DateTime.utc(2026, 3, 1, 7),
+        analyzedAt: DateTime(2026, 3, 1, 7).toUtc(),
       ),
     );
   }
@@ -76,8 +77,8 @@ void main() {
     final analysis = await repo.getNightlyAnalysisByDate(DateTime(2026, 3, 1));
     expect(analysis, isNotNull);
     expect(analysis!.score, 80);
-    expect(analysis.sessionStartAtUtc, DateTime.utc(2026, 2, 28, 22));
-    expect(analysis.sessionEndAtUtc, DateTime.utc(2026, 3, 1, 6));
+    expect(analysis.sessionStartAtUtc, DateTime(2026, 2, 28, 22).toUtc());
+    expect(analysis.sessionEndAtUtc, DateTime(2026, 3, 1, 6).toUtc());
   });
 
   test(
@@ -90,8 +91,8 @@ void main() {
         toInclusive: DateTime(2026, 3, 2),
       );
       expect(rows.length, 1);
-      expect(rows.first.sessionStartAtUtc, DateTime.utc(2026, 2, 28, 22));
-      expect(rows.first.sessionEndAtUtc, DateTime.utc(2026, 3, 1, 6));
+      expect(rows.first.sessionStartAtUtc, DateTime(2026, 2, 28, 22).toUtc());
+      expect(rows.first.sessionEndAtUtc, DateTime(2026, 3, 1, 6).toUtc());
 
       final empty = await repo.getAnalysesInRange(
         fromInclusive: DateTime(2026, 4, 1),

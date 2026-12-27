@@ -246,8 +246,8 @@ void main() {
       final sessions = <SleepIngestionSession>[];
       final segments = <SleepIngestionStageSegment>[];
       for (var i = 0; i < 7; i++) {
-        final start = DateTime.utc(2026, 3, 1 + i, 22);
-        final end = DateTime.utc(2026, 3, 2 + i, 6);
+        final start = DateTime(2026, 3, 1 + i, 22).toUtc();
+        final end = DateTime(2026, 3, 2 + i, 6).toUtc();
         final sessionId = 'session-$i';
         sessions.add(
           SleepIngestionSession(
@@ -458,15 +458,15 @@ void main() {
       sessions: [
         SleepIngestionSession(
           recordId: 'core-session',
-          startAtUtc: DateTime.utc(2026, 3, 1, 21),
-          endAtUtc: DateTime.utc(2026, 3, 2, 5),
+          startAtUtc: DateTime(2026, 3, 1, 21).toUtc(),
+          endAtUtc: DateTime(2026, 3, 2, 5).toUtc(),
           platformSessionType: 'sleep',
           sourcePlatform: 'healthkit',
         ),
         SleepIngestionSession(
           recordId: 'nap-session',
-          startAtUtc: DateTime.utc(2026, 3, 2, 13),
-          endAtUtc: DateTime.utc(2026, 3, 2, 13, 45),
+          startAtUtc: DateTime(2026, 3, 2, 13).toUtc(),
+          endAtUtc: DateTime(2026, 3, 2, 13, 45).toUtc(),
           platformSessionType: 'sleep',
           sourcePlatform: 'healthkit',
         ),
@@ -475,24 +475,24 @@ void main() {
         SleepIngestionStageSegment(
           recordId: 'core-seg-1',
           sessionRecordId: 'core-session',
-          startAtUtc: DateTime.utc(2026, 3, 1, 21),
-          endAtUtc: DateTime.utc(2026, 3, 2, 1),
+          startAtUtc: DateTime(2026, 3, 1, 21).toUtc(),
+          endAtUtc: DateTime(2026, 3, 2, 1).toUtc(),
           platformStage: 'deep',
           sourcePlatform: 'healthkit',
         ),
         SleepIngestionStageSegment(
           recordId: 'core-seg-2',
           sessionRecordId: 'core-session',
-          startAtUtc: DateTime.utc(2026, 3, 2, 1),
-          endAtUtc: DateTime.utc(2026, 3, 2, 5),
+          startAtUtc: DateTime(2026, 3, 2, 1).toUtc(),
+          endAtUtc: DateTime(2026, 3, 2, 5).toUtc(),
           platformStage: 'core',
           sourcePlatform: 'healthkit',
         ),
         SleepIngestionStageSegment(
           recordId: 'nap-seg-1',
           sessionRecordId: 'nap-session',
-          startAtUtc: DateTime.utc(2026, 3, 2, 13),
-          endAtUtc: DateTime.utc(2026, 3, 2, 13, 45),
+          startAtUtc: DateTime(2026, 3, 2, 13).toUtc(),
+          endAtUtc: DateTime(2026, 3, 2, 13, 45).toUtc(),
           platformStage: 'core',
           sourcePlatform: 'healthkit',
         ),
@@ -537,8 +537,8 @@ void main() {
       sessions: [
         SleepIngestionSession(
           recordId: 'shorter-nap-session',
-          startAtUtc: DateTime.utc(2026, 3, 2, 13, 10),
-          endAtUtc: DateTime.utc(2026, 3, 2, 13, 40),
+          startAtUtc: DateTime(2026, 3, 2, 13, 10).toUtc(),
+          endAtUtc: DateTime(2026, 3, 2, 13, 40).toUtc(),
           platformSessionType: 'sleep',
           sourcePlatform: 'healthkit',
         ),
@@ -554,8 +554,8 @@ void main() {
       sessions: [
         SleepIngestionSession(
           recordId: 'longer-nap-session',
-          startAtUtc: DateTime.utc(2026, 3, 2, 12, 30),
-          endAtUtc: DateTime.utc(2026, 3, 2, 14, 0),
+          startAtUtc: DateTime(2026, 3, 2, 12, 30).toUtc(),
+          endAtUtc: DateTime(2026, 3, 2, 14, 0).toUtc(),
           platformSessionType: 'sleep',
           sourcePlatform: 'healthkit',
         ),
@@ -757,7 +757,7 @@ void main() {
         platformStage: 'asleep',
         sourcePlatform: 'healthkit',
       );
-      final start = DateTime.utc(2026, 1, 1, 22);
+      final start = DateTime(2026, 1, 1, 22).toUtc();
       final s2 = start.add(const Duration(hours: 3, minutes: 30));
       final end1 = start.add(const Duration(hours: 4));
       final end = start.add(const Duration(hours: 8));

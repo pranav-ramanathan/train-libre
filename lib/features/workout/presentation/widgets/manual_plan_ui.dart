@@ -697,7 +697,7 @@ class WorkoutPlanHeroCard extends StatelessWidget {
         ? ''
         : ', $statusLabel';
     return SummaryCard(
-      margin: const EdgeInsets.symmetric(vertical: DesignConstants.spacingXS),
+      margin: EdgeInsets.zero,
       padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -713,26 +713,56 @@ class WorkoutPlanHeroCard extends StatelessWidget {
               onTap: onTap,
               child: Padding(
                 padding: EdgeInsets.all(
-                  compact ? DesignConstants.spacingM : DesignConstants.spacingL,
+                  compact ? DesignConstants.spacingM : 20,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
+                        if (!compact) ...[
+                          Image.asset(
+                            'assets/upstride/dumbbell.png',
+                            width: 48,
+                            height: 48,
+                            filterQuality: FilterQuality.none,
+                            excludeFromSemantics: true,
+                          ),
+                          const SizedBox(width: 14),
+                        ],
                         Expanded(
-                          child: Text(
-                            eyebrow,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w600,
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                eyebrow,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              if (!compact) ...[
+                                const SizedBox(height: 3),
+                                Text(
+                                  subtitle,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    height: 1.3,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
                         ),
                         if (status != null)
-                          PlanStatusIndicator(status: status!, compact: compact)
+                          PlanStatusIndicator(
+                            status: status!,
+                            compact:
+                                compact ||
+                                MediaQuery.textScalerOf(context).scale(14) > 18,
+                          )
                         else
                           Icon(
                             LucideIcons.chevron_right,
@@ -741,44 +771,46 @@ class WorkoutPlanHeroCard extends StatelessWidget {
                           ),
                       ],
                     ),
-                    SizedBox(height: compact ? 5 : DesignConstants.spacingS),
+                    SizedBox(height: compact ? 5 : DesignConstants.spacingL),
                     Text(
                       title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style:
-                          (compact
-                                  ? theme.textTheme.titleMedium
-                                  : theme.textTheme.headlineSmall)
-                              ?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: compact ? null : -0.35,
-                              ),
+                      style: compact
+                          ? theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            )
+                          : theme.textTheme.headlineSmall?.copyWith(
+                              fontFamily: 'Headline Serif',
+                              fontWeight: FontWeight.w500,
+                              fontSize: 28,
+                              letterSpacing: -0.7,
+                              height: 1.12,
+                            ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      maxLines: compact ? 1 : 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(
-                          alpha: 0.66,
+                    if (compact) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
-                        height: 1.3,
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
             ),
           ),
-          if (actionLabel != null && onAction != null)
+          if (actionLabel != null)
             Padding(
               padding: EdgeInsets.fromLTRB(
-                compact ? DesignConstants.spacingM : DesignConstants.spacingL,
+                compact ? DesignConstants.spacingM : 20,
                 0,
-                compact ? DesignConstants.spacingM : DesignConstants.spacingL,
-                compact ? DesignConstants.spacingM : DesignConstants.spacingL,
+                compact ? DesignConstants.spacingM : 20,
+                compact ? DesignConstants.spacingM : 20,
               ),
               child: compact
                   ? Align(

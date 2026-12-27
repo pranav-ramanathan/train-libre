@@ -326,8 +326,17 @@ class _NutritionHubScreenState extends State<NutritionHubScreen> {
       }
     }
 
+    // A missing baseline can block generation, but the rest of the hub
+    // (including recipes and the goal setup action) is still usable.
+    if (refreshIfDue) {
+      try {
+        await _recommendationService.refreshRecommendationIfDue();
+      } on StateError catch (error) {
+        debugPrint('Nutrition recommendation refresh failed: $error');
+      }
+    }
     final recommendationState = await _recommendationService.loadState(
-      refreshIfDue: refreshIfDue,
+      refreshIfDue: false,
     );
     final recentDailyIntakes = await const MacroAnalyticsDataAdapter()
         .fetchRecentDays(days: 7);
@@ -372,15 +381,27 @@ class _NutritionHubScreenState extends State<NutritionHubScreen> {
     if (_isRecalculatingRecommendation) return;
     setState(() => _isRecalculatingRecommendation = true);
 
-    await _recommendationService.recalculateRecommendationNow();
+    var generated = false;
+    try {
+      generated =
+          await _recommendationService.recalculateRecommendationNow() != null;
+    } on StateError catch (error) {
+      debugPrint('Nutrition recommendation unavailable: $error');
+    } finally {
+      if (mounted) setState(() => _isRecalculatingRecommendation = false);
+    }
     if (!mounted) return;
-    setState(() => _isRecalculatingRecommendation = false);
-
     final l10n = AppLocalizations.of(context)!;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.adaptiveRecommendationRecalculatedSnack)),
+      SnackBar(
+        content: Text(
+          generated
+              ? l10n.adaptiveRecommendationRecalculatedSnack
+              : l10n.adaptiveRecommendationEmptyBody,
+        ),
+      ),
     );
-    await _refreshData();
+    if (generated) await _refreshData();
   }
 
   Future<void> _createMealAndOpenEditor() async {
@@ -419,7 +440,7 @@ class _NutritionHubScreenState extends State<NutritionHubScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final double appBarHeight = MediaQuery.of(context).padding.top;
+    final double appBarHeight = MediaQuery.paddingOf(context).top;
 
     const EdgeInsets basePadding = DesignConstants.cardPadding;
     final EdgeInsets finalPadding = basePadding.copyWith(
@@ -437,7 +458,15 @@ class _NutritionHubScreenState extends State<NutritionHubScreen> {
           }
 
           if (snapshot.hasError || !snapshot.hasData) {
-            return Center(child: Text(l10n.error));
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l10n.error),
+                  TextButton(onPressed: _refreshData, child: Text(l10n.retry)),
+                ],
+              ),
+            );
           }
 
           final data = snapshot.data!;
@@ -483,7 +512,8 @@ class _NutritionHubScreenState extends State<NutritionHubScreen> {
                           }
                         : null,
                   ),
-                  const SizedBox(height: DesignConstants.spacingL),
+                  if (activeGoal == null)
+                    const SizedBox(height: DesignConstants.spacingL),
 
                   // Modul 2: Wöchentlicher Review (falls fällig oder ausstehend)
                   if (pendingReview != null) ...[
@@ -517,7 +547,6 @@ class _NutritionHubScreenState extends State<NutritionHubScreen> {
 
                   // Supplements are a first-class nutrition workflow, not a
                   // utility hidden after recipes or exploration tools.
-                  AppSectionHeader(title: l10n.supplementTrackerTitle),
                   Builder(
                     builder: (sourceCtx) => MorphSourceScope(
                       builder: (context, setHidden) => _buildNavigationCard(
@@ -575,7 +604,11 @@ class _NutritionHubScreenState extends State<NutritionHubScreen> {
                       ),
                     )
                   else
-                    for (final meal in meals) _buildRecipeCard(context, meal),
+                    for (final meal in meals)
+                      Builder(
+                        key: ValueKey(meal['id']),
+                        builder: (context) => _buildRecipeCard(context, meal),
+                      ),
                   const BottomContentSpacer(),
                 ],
               ),

@@ -10,6 +10,7 @@ import '../domain/models/user_gender.dart';
 import '../../../data/drift_database.dart' as db; // Access to Profile class
 import '../../../generated/app_localizations.dart';
 import '../../settings/presentation/settings_screen.dart';
+import '../../settings/presentation/widgets/settings_group.dart';
 import 'goals_screen.dart';
 import 'my_goals_screen.dart';
 import '../../../services/profile_service.dart';
@@ -55,28 +56,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _loadProfileData() async {
     try {
-      final profileMap = await _repository.getUserProfile();
-      // Map back to a Profile object or similar if available, or just mock one.
-      // Wait, what does `getUserProfile` return in DatabaseHelper?
-      // Let's check: in DatabaseHelper, `getUserProfile()` query returns a Drift `Profile?` object!
-      // But in our ProfileRepository:
-      // `Future<Map<String, dynamic>?> getUserProfile()` -> wait, did we define `Future<Map<String, dynamic>?>`?
-      // Ah! DatabaseHelper's `getUserProfile()` actually returns `Future<db.Profile?>`. Let's check!
-      // Let's see: yes, since they are in drift_database.dart, let's keep it as `db.Profile?` in `ProfileRepository`.
-      // Let's make sure our `ProfileRepository` is updated to correctly match the return types of DatabaseHelper!
-      // Actually, we can define `getUserProfile` as returning `Future<db.Profile?>`. Let's check!
-      // Yes, DatabaseHelper has:
-      // `Future<db.Profile?> getUserProfile() async { ... }`
-      // and `Future<void> saveUserProfile({ required String username, required DateTime? birthday, required int? height, required String? gender })`
-      // Wait! The call to `saveUserProfile` in `profile_screen.dart` was:
-      // `await DatabaseHelper.instance.saveUserProfile(name: nameCtrl.text.trim(), ...)`
-      // Let's update `ProfileRepository` to delegate exactly to DatabaseHelper.
-      // Let's write `profile_screen.dart` delegating correctly.
-
+      final profile = await _repository.getUserProfile();
       if (mounted) {
         setState(() {
-          // Since we can query it directly:
-          _userProfile = profileMap;
+          _userProfile = profile;
           _isLoading = false;
         });
       }
@@ -299,12 +282,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final l10n = AppLocalizations.of(context)!;
     final profileService = Provider.of<ProfileService>(context);
     final theme = Theme.of(context);
+    final photo = profileService.profileImagePath;
     final double topPadding =
-        MediaQuery.of(context).padding.top + kToolbarHeight;
+        MediaQuery.paddingOf(context).top + kToolbarHeight;
 
     final String displayName = _userProfile?.username?.isNotEmpty == true
         ? _userProfile!.username!
-        : 'Dein Name';
+        : l10n.onboardingNameLabel;
 
     final String ageString = _calculateAge(_userProfile?.birthday);
 
@@ -333,115 +317,122 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               children: [
                 SummaryCard(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(20),
-                    onTap: _showEditProfileDialog,
-                    child: Padding(
-                      padding: const EdgeInsets.all(DesignConstants.spacingL),
-                      child: Row(
-                        children: [
-                          Semantics(
-                            label: l10n.profileEdit,
-                            button: true,
-                            excludeSemantics: true,
-                            child: GestureDetector(
-                              onTap: () async {
-                                await profileService.pickAndSaveProfileImage();
-                              },
-                              child: Stack(
-                                children: [
-                                  CircleAvatar(
-                                    key: ValueKey(
-                                      '${profileService.profileImagePath ?? ''}${profileService.cacheBuster}',
-                                    ),
-                                    radius: 40,
-                                    backgroundColor: theme.colorScheme.primary
-                                        .withValues(alpha: 0.1),
-                                    backgroundImage:
-                                        profileService.profileImagePath != null
-                                        ? FileImage(
-                                            File(
-                                              profileService.profileImagePath!,
-                                            ),
-                                          )
-                                        : null,
-                                    child:
-                                        profileService.profileImagePath == null
-                                        ? Icon(
-                                            LucideIcons.user,
-                                            size: 40,
-                                            color: theme.colorScheme.primary,
-                                          )
-                                        : null,
-                                  ),
-                                  Positioned(
-                                    bottom: 0,
-                                    right: 0,
-                                    child: Container(
-                                      padding: const EdgeInsets.all(4),
-                                      decoration: BoxDecoration(
-                                        color: theme.colorScheme.primary,
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: theme.cardColor,
-                                          width: 2,
+                  padding: const EdgeInsets.all(18),
+                  child: Row(
+                    children: [
+                      Semantics(
+                        button: true,
+                        label: l10n.onboardingProfilePhotoAdd,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: profileService.pickAndSaveProfileImage,
+                          child: Stack(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(16),
+                                child: photo == null
+                                    ? Image.asset(
+                                        'assets/upstride/shoe.png',
+                                        width: 68,
+                                        height: 68,
+                                        filterQuality: FilterQuality.none,
+                                        excludeFromSemantics: true,
+                                      )
+                                    : Image.file(
+                                        File(photo),
+                                        key: ValueKey(
+                                          profileService.cacheBuster,
                                         ),
+                                        width: 68,
+                                        height: 68,
+                                        fit: BoxFit.cover,
+                                        excludeFromSemantics: true,
                                       ),
-                                      child: const Icon(
-                                        LucideIcons.camera,
-                                        size: 12,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ),
-                                ],
                               ),
-                            ),
-                          ),
-                          const SizedBox(width: 20),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  displayName,
-                                  style: theme.textTheme.headlineSmall
-                                      ?.copyWith(fontWeight: FontWeight.bold),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                const SizedBox(
-                                  height: DesignConstants.spacingXS,
-                                ),
-                                if (subline.isNotEmpty)
-                                  Text(
-                                    subline,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: theme.colorScheme.onSurfaceVariant,
-                                    ),
-                                  )
-                                else
-                                  Text(
-                                    l10n.profileTapToSetUp,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: theme.colorScheme.primary,
-                                      fontStyle: FontStyle.italic,
+                              Positioned(
+                                bottom: 0,
+                                right: 0,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: theme.colorScheme.primary,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: theme.cardColor,
+                                      width: 2,
                                     ),
                                   ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(6),
+                                    child: Icon(
+                                      LucideIcons.camera,
+                                      size: 13,
+                                      color: theme.colorScheme.onPrimary,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Semantics(
+                          button: true,
+                          label: l10n.profileEdit,
+                          child: InkWell(
+                            onTap: _showEditProfileDialog,
+                            borderRadius: BorderRadius.circular(12),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        displayName,
+                                        style: theme.textTheme.headlineSmall
+                                            ?.copyWith(
+                                              fontFamily: 'Headline Serif',
+                                              fontWeight: FontWeight.normal,
+                                              fontSize: 28,
+                                              letterSpacing: -0.6,
+                                              height: 1.16,
+                                            ),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        subline.isEmpty
+                                            ? l10n.profileTapToSetUp
+                                            : subline,
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                              color: theme
+                                                  .colorScheme
+                                                  .onSurfaceVariant,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Icon(
+                                  LucideIcons.pencil,
+                                  size: 19,
+                                  color: theme.colorScheme.primary,
+                                ),
                               ],
                             ),
                           ),
-                          Icon(
-                            LucideIcons.pencil,
-                            color: theme.colorScheme.onSurfaceVariant
-                                .withValues(alpha: 0.5),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
-                if (profileService.profileImagePath != null)
+                if (photo != null)
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
@@ -451,89 +442,98 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Text(l10n.delete_profile_picture_button),
                     ),
                   ),
-                AppLinkRow(
-                  leading: Icon(
-                    LucideIcons.settings,
-                    size: 24,
-                    color: theme.colorScheme.primary,
-                  ),
-                  title: l10n.settingsTitle,
-                  subtitle: l10n.settingsDescription,
-                  onTap: () async {
-                    final result = await Navigator.of(context).push<bool>(
-                      MaterialPageRoute(
-                        builder: (context) => const SettingsScreen(),
+                SettingsGroup(
+                  children: [
+                    AppLinkRow(
+                      leading: Icon(
+                        LucideIcons.settings,
+                        size: 22,
+                        color: theme.colorScheme.primary,
                       ),
-                    );
-                    if (_shouldReloadAfterSettings(result) && mounted) {
-                      _loadProfileData();
-                    }
-                  },
+                      title: l10n.settingsTitle,
+                      subtitle: l10n.settingsDescription,
+                      onTap: () async {
+                        final result = await Navigator.of(context).push<bool>(
+                          MaterialPageRoute(
+                            builder: (context) => const SettingsScreen(),
+                          ),
+                        );
+                        if (_shouldReloadAfterSettings(result) && mounted) {
+                          _loadProfileData();
+                        }
+                      },
+                    ),
+                    AppLinkRow(
+                      leading: Icon(
+                        LucideIcons.flag,
+                        size: 22,
+                        color: theme.colorScheme.primary,
+                      ),
+                      title: l10n.my_goals,
+                      subtitle:
+                          '${l10n.myGoalsActiveGoalSectionHeader} · ${l10n.myGoalsHistorySectionHeader}',
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const MyGoalsScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                    AppLinkRow(
+                      leading: Icon(
+                        LucideIcons.sliders_horizontal,
+                        size: 22,
+                        color: theme.colorScheme.primary,
+                      ),
+                      title: l10n.dailyOperatingTargetsTitle,
+                      subtitle: l10n.dailyOperatingTargetsSubtitle,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                DailyTargetsScreen(repository: _repository),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
-                AppLinkRow(
-                  leading: Icon(
-                    LucideIcons.flag,
-                    size: 24,
-                    color: theme.colorScheme.primary,
-                  ),
-                  title: l10n.my_goals,
-                  subtitle: l10n.my_goals_description,
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const MyGoalsScreen(),
+                SettingsGroup(
+                  children: [
+                    AppLinkRow(
+                      leading: Icon(
+                        LucideIcons.info,
+                        size: 22,
+                        color: theme.colorScheme.primary,
                       ),
-                    );
-                  },
-                ),
-                AppLinkRow(
-                  leading: Icon(
-                    LucideIcons.sliders_horizontal,
-                    size: 24,
-                    color: theme.colorScheme.primary,
-                  ),
-                  title: l10n.dailyOperatingTargetsTitle,
-                  subtitle: l10n.dailyOperatingTargetsSubtitle,
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            DailyTargetsScreen(repository: _repository),
+                      title: l10n.about_train_libre,
+                      subtitle: l10n.app_version,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const AboutScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                    AppLinkRow(
+                      leading: Icon(
+                        LucideIcons.scale,
+                        size: 22,
+                        color: theme.colorScheme.primary,
                       ),
-                    );
-                  },
-                ),
-                AppLinkRow(
-                  leading: Icon(
-                    LucideIcons.info,
-                    size: 24,
-                    color: theme.colorScheme.primary,
-                  ),
-                  title: l10n.about_train_libre,
-                  subtitle: l10n.app_version,
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const AboutScreen(),
-                      ),
-                    );
-                  },
-                ),
-                AppLinkRow(
-                  leading: Icon(
-                    LucideIcons.scale,
-                    size: 24,
-                    color: theme.colorScheme.primary,
-                  ),
-                  title: l10n.legal_section,
-                  subtitle: '${l10n.legal_notice} & ${l10n.privacy_policy}',
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const LegalScreen(),
-                      ),
-                    );
-                  },
+                      title: l10n.legal_section,
+                      subtitle: '${l10n.legal_notice} & ${l10n.privacy_policy}',
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const LegalScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
                 const BottomContentSpacer(),
               ],

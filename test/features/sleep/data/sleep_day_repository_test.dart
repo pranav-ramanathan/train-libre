@@ -9,7 +9,7 @@ SleepRawIngestionBatch _batchForNight({
   required int index,
   required double bpm,
 }) {
-  final start = DateTime.utc(2026, 3, 1 + index, 22);
+  final start = DateTime(2026, 3, 1 + index, 22).toUtc();
   final end = start.add(const Duration(hours: 8));
   final awakeStart = start.add(const Duration(hours: 3));
   final awakeEnd = awakeStart.add(const Duration(minutes: 5));
@@ -80,7 +80,7 @@ void main() {
 
       final repository = SleepDayRepository(database: db);
       final overview = await repository.fetchOverview(
-        DateTime.utc(2026, 3, 12),
+        DateTime(2026, 3, 12),
       );
 
       expect(overview, isNotNull);
@@ -128,7 +128,7 @@ void main() {
       ''');
 
       final repository = SleepDayRepository(database: db);
-      final overview = await repository.fetchOverview(DateTime.utc(2026, 3, 2));
+      final overview = await repository.fetchOverview(DateTime(2026, 3, 2));
 
       expect(overview, isNotNull);
       expect(overview!.interruptionsCount, 1);

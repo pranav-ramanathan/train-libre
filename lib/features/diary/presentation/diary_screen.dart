@@ -65,6 +65,7 @@ import '../data/meal_photo_store.dart';
 import '../domain/models/meal_entry.dart';
 import 'widgets/pending_review_diary_card.dart';
 import 'meal_screen.dart';
+import 'meal_editor_screen.dart' show MealTypeTimeExtension;
 import '../../../core/infrastructure/share_service.dart';
 
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -824,12 +825,7 @@ class DiaryScreenState extends State<_DiaryScreenContent> {
       (vm) => vm.workoutSummary != null,
     );
     final l10n = AppLocalizations.of(context)!;
-    final double appBarHeight = MediaQuery.paddingOf(context)
-        .top; // + kToolbarHeight;
-
-    // 2. Get your base padding from your design constants
-    const EdgeInsets basePadding = DesignConstants
-        .cardPadding; // This is EdgeInsets.all(DesignConstants.spacingL)
+    final appBarHeight = MediaQuery.paddingOf(context).top;
 
     final hasEverLoggedData = context.select<DiaryViewModel, bool?>(
       (vm) => vm.hasEverLoggedData,
@@ -843,20 +839,8 @@ class DiaryScreenState extends State<_DiaryScreenContent> {
 
     // Empty days remain editable so entries can also be added retrospectively.
     final bool showSkeleton = isLoading || hasEverLoggedData == null;
-    final hasOverviewAction = !showSkeleton && incomplete != null;
-    final hasNoLeadingComplaints =
-        activeComplaints.hasData && activeComplaints.data!.isEmpty;
-    // The 44px overview action is bottom-aligned with its 20px title. When it
-    // is the first section, compensate for that extra height so its title
-    // lines up with the first section in the other hubs.
-    final headerOffset = hasOverviewAction && hasNoLeadingComplaints
-        ? 24.0
-        : 0.0;
-    final EdgeInsets finalPadding = basePadding.copyWith(
-      top: (basePadding.top + appBarHeight - headerOffset).clamp(
-        0.0,
-        double.infinity,
-      ),
+    final finalPadding = DesignConstants.cardPadding.copyWith(
+      top: appBarHeight + DesignConstants.spacingM,
     );
 
     Widget content = Skeletonizer(
@@ -897,6 +881,31 @@ class DiaryScreenState extends State<_DiaryScreenContent> {
                     ),
                     builder: (context, data, child) {
                       final dailyNutrition = data.dailyNutrition;
+                      final dayOptions = !showSkeleton && incomplete != null
+                          ? PlatformAdaptivePopupMenu<bool>(
+                              autoAdjustToScreen: true,
+                              enabled: !_savingNutritionStatus,
+                              icon: Tooltip(
+                                message: l10n.diaryNutritionDayOptions,
+                                child: const SizedBox.square(
+                                  dimension: 44,
+                                  child: Icon(LucideIcons.ellipsis, size: 20),
+                                ),
+                              ),
+                              items: [
+                                PlatformAdaptivePopupMenuItem(
+                                  value: !incomplete,
+                                  label: incomplete
+                                      ? l10n.diaryIncludeNutritionDay
+                                      : l10n.diaryMarkNutritionDayIncomplete,
+                                ),
+                              ],
+                              onSelected: (value) => _setIncompleteNutritionDay(
+                                selectedDate,
+                                value,
+                              ),
+                            )
+                          : null;
                       return Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -913,48 +922,6 @@ class DiaryScreenState extends State<_DiaryScreenContent> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                AppSectionHeader(
-                                  title: l10n.today_overview_text,
-                                  actionAlignment: CrossAxisAlignment.end,
-                                  padding: incomplete == true
-                                      ? DesignConstants.sectionHeaderPadding
-                                            .copyWith(bottom: 0)
-                                      : null,
-                                  action: !showSkeleton && incomplete != null
-                                      ? PlatformAdaptivePopupMenu<bool>(
-                                          autoAdjustToScreen: true,
-                                          enabled: !_savingNutritionStatus,
-                                          icon: Tooltip(
-                                            message:
-                                                l10n.diaryNutritionDayOptions,
-                                            child: const SizedBox.square(
-                                              dimension: 44,
-                                              child: Align(
-                                                alignment:
-                                                    Alignment.bottomCenter,
-                                                child: Icon(
-                                                  LucideIcons.ellipsis,
-                                                  size: 20,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                          items: [
-                                            PlatformAdaptivePopupMenuItem(
-                                              value: !incomplete,
-                                              label: incomplete
-                                                  ? l10n.diaryIncludeNutritionDay
-                                                  : l10n.diaryMarkNutritionDayIncomplete,
-                                            ),
-                                          ],
-                                          onSelected: (value) =>
-                                              _setIncompleteNutritionDay(
-                                                selectedDate,
-                                                value,
-                                              ),
-                                        )
-                                      : null,
-                                ),
                                 if (incomplete == true) ...[
                                   Semantics(
                                     liveRegion: true,
@@ -1013,9 +980,18 @@ class DiaryScreenState extends State<_DiaryScreenContent> {
                               child: NutritionSummaryWidget(
                                 nutritionData: dailyNutrition,
                                 l10n: l10n,
-                                isExpandedView: false,
+                                dayOptions: dayOptions,
+                                onAddFood: () => _addFoodToMeal(
+                                  MealTypeTimeExtension.fromCurrentTime()
+                                      .toMealTypeKey,
+                                ),
                                 extraNutrient: data.overviewExtraNutrient,
                               ),
+                            )
+                          else
+                            AppSectionHeader(
+                              title: l10n.today_overview_text,
+                              action: dayOptions,
                             ),
                         ],
                       );
@@ -1319,7 +1295,7 @@ class _DiaryAppBarState extends State<DiaryAppBar> {
           left: DesignConstants.cardPaddingInternal,
         ),
         child: _DiaryDateStrip(
-          selectedDate: DateTime.now().dateOnly,
+          selectedDate: resolveDiaryInitialDate(),
           onSelectDay: (date) => widget.diaryKey.currentState?.selectDate(date),
           onPickDate: () => widget.diaryKey.currentState?.pickDate(),
         ),
@@ -1362,20 +1338,14 @@ class _DiaryDateStrip extends StatefulWidget {
 
 class _DiaryDateStripState extends State<_DiaryDateStrip> {
   static const double _dayItemExtent = 48;
-  static const double _fourDayStripWidth = _dayItemExtent * 4;
-  static const double _scrollPreviewWidth = _dayItemExtent * 0.5;
   static final DateTime _firstDate = DateTime(2020);
-  double _currentItemExtent = _dayItemExtent;
-  // The strip reserves a half-card preview on the right. Keeping the target
-  // one slot earlier leaves the selected card fully outside that fade.
-  int _rightmostVisibleOffset = 2;
-  final ScrollController _scrollController = ScrollController();
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _centerSelectedDay());
-  }
+  int _visibleDays = 0;
+  // The first layout knows the number of visible days. Start there directly
+  // so the opening frame never paints January 2020 before a post-frame jump.
+  late final _scrollController = ScrollController(
+    initialScrollOffset: _selectedOffset(),
+    keepScrollOffset: false,
+  );
 
   @override
   void didUpdateWidget(covariant _DiaryDateStrip oldWidget) {
@@ -1387,35 +1357,42 @@ class _DiaryDateStripState extends State<_DiaryDateStrip> {
     }
   }
 
-  void _centerSelectedDay({bool animated = false}) {
-    if (!_scrollController.hasClients) return;
+  double _selectedOffset() {
     final today = DateTime.now().dateOnly;
     final selected = widget.selectedDate.dateOnly;
     final daysFromToday = today.calendarDaysSince(selected);
-    final rightmostDate = !selected.isAfter(today) && daysFromToday <= 3
+    // Keep today's slot stable for recent dates. Leave room for tomorrow
+    // on wider screens, without ever pushing a selected day off the left.
+    final anchor = _visibleDays > 3 ? _visibleDays - 2 : _visibleDays - 1;
+    final focus = daysFromToday >= 0 && daysFromToday <= anchor
         ? today
         : selected;
-    final rightmostIndex = rightmostDate.calendarDaysSince(_firstDate);
     final targetOffset =
-        (rightmostIndex - _rightmostVisibleOffset) * _currentItemExtent;
-    final clampedOffset = targetOffset.clamp(
-      _scrollController.position.minScrollExtent,
-      _scrollController.position.maxScrollExtent,
-    );
-    if (animated) {
+        (focus.calendarDaysSince(_firstDate) - anchor) * _dayItemExtent;
+    return targetOffset < 0 ? 0 : targetOffset;
+  }
+
+  void _centerSelectedDay({bool animated = false}) {
+    if (!mounted || !_scrollController.hasClients) return;
+    final offset = _selectedOffset();
+    final distance = (offset - _scrollController.offset).abs();
+    if (distance == 0) return;
+    if (animated &&
+        distance <= _scrollController.position.viewportDimension &&
+        !MediaQuery.disableAnimationsOf(context)) {
       _scrollController.animateTo(
-        clampedOffset,
-        duration: const Duration(milliseconds: 280),
+        offset,
+        duration: const Duration(milliseconds: 180),
         curve: Curves.easeOutCubic,
       );
     } else {
-      _scrollController.jumpTo(clampedOffset);
+      _scrollController.jumpTo(offset);
     }
   }
 
   @override
   void dispose() {
-    _scrollController.dispose();
+    if (_visibleDays != 0) _scrollController.dispose();
     super.dispose();
   }
 
@@ -1429,8 +1406,8 @@ class _DiaryDateStripState extends State<_DiaryDateStrip> {
       height: kToolbarHeight,
       child: Row(
         children: [
-          _DiaryCalendarButton(
-            colorScheme: colorScheme,
+          IconButton(
+            icon: Icon(LucideIcons.calendar_days, color: colorScheme.onSurface),
             tooltip: AppLocalizations.of(context)!.selectDateTitle,
             onPressed: () {
               HapticFeedbackService.instance.selectionFeedback();
@@ -1440,56 +1417,38 @@ class _DiaryDateStripState extends State<_DiaryDateStrip> {
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final requestedWidth = _fourDayStripWidth + _scrollPreviewWidth;
-                final fitsPreview = constraints.maxWidth >= requestedWidth;
-                final stripWidth = fitsPreview
-                    ? requestedWidth
-                    : constraints.maxWidth;
-                final itemExtent = fitsPreview
-                    ? _dayItemExtent
-                    : stripWidth / 4.5;
-                _currentItemExtent = itemExtent;
-                _rightmostVisibleOffset = 2;
-
+                final count = (constraints.maxWidth / _dayItemExtent)
+                    .floor()
+                    .clamp(1, 7);
+                if (_visibleDays != 0 && count != _visibleDays) {
+                  WidgetsBinding.instance.addPostFrameCallback(
+                    (_) => _centerSelectedDay(),
+                  );
+                }
+                _visibleDays = count;
                 return Align(
                   alignment: Alignment.centerLeft,
                   child: SizedBox(
-                    width: stripWidth,
-                    child: ShaderMask(
-                      shaderCallback: (bounds) => LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [
-                          Colors.transparent,
-                          Colors.black,
-                          Colors.black,
-                          Colors.transparent,
-                        ],
-                        stops: [0, 0.04, 0.9, 1],
-                      ).createShader(bounds),
-                      blendMode: BlendMode.dstIn,
-                      child: ListView.builder(
-                        controller: _scrollController,
-                        scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
-                        itemExtent: itemExtent,
-                        itemCount: null,
-                        itemBuilder: (context, index) {
-                          final date = _firstDate.calendarDayOffset(index);
-                          return _DiaryDayButton(
-                            date: date,
-                            locale: locale,
-                            isSelected: date.isSameDate(widget.selectedDate),
-                            isToday: date.isSameDate(today),
-                            onTap: () {
-                              if (date.isSameDate(widget.selectedDate)) return;
-                              HapticFeedbackService.instance
-                                  .selectionFeedback();
-                              widget.onSelectDay(date);
-                            },
-                          );
-                        },
-                      ),
+                    width: _dayItemExtent * count,
+                    child: ListView.builder(
+                      controller: _scrollController,
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      itemExtent: _dayItemExtent,
+                      itemBuilder: (context, index) {
+                        final date = _firstDate.calendarDayOffset(index);
+                        return _DiaryDayButton(
+                          date: date,
+                          locale: locale,
+                          isSelected: date.isSameDate(widget.selectedDate),
+                          isToday: date.isSameDate(today),
+                          onTap: () {
+                            if (date.isSameDate(widget.selectedDate)) return;
+                            HapticFeedbackService.instance.selectionFeedback();
+                            widget.onSelectDay(date);
+                          },
+                        );
+                      },
                     ),
                   ),
                 );
@@ -1497,49 +1456,6 @@ class _DiaryDateStripState extends State<_DiaryDateStrip> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _DiaryCalendarButton extends StatelessWidget {
-  const _DiaryCalendarButton({
-    required this.colorScheme,
-    required this.tooltip,
-    required this.onPressed,
-  });
-
-  final ColorScheme colorScheme;
-  final String tooltip;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final background = isDark
-        ? DesignConstants.summaryCardDarkMode
-        : Colors.white;
-
-    return Tooltip(
-      message: tooltip,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-        child: Material(
-          color: background,
-          borderRadius: BorderRadius.circular(DesignConstants.borderRadiusM),
-          child: InkWell(
-            onTap: onPressed,
-            borderRadius: BorderRadius.circular(DesignConstants.borderRadiusM),
-            child: SizedBox(
-              width: 44,
-              height: 48,
-              child: Icon(
-                LucideIcons.calendar_days,
-                color: colorScheme.onSurface,
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -1564,11 +1480,9 @@ class _DiaryDayButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final weekday = DateFormat.E(locale).format(date).toUpperCase();
+    final weekday = DateFormat.E(locale).format(date);
     final dateLabel = DateFormat.yMMMMEEEEd(locale).format(date);
-    final foreground = isSelected
-        ? colorScheme.onPrimary
-        : colorScheme.onSurface;
+    final foreground = isSelected ? colorScheme.primary : colorScheme.onSurface;
 
     return Semantics(
       button: true,
@@ -1577,7 +1491,9 @@ class _DiaryDayButton extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
         child: Material(
-          color: isSelected ? colorScheme.primary : Colors.transparent,
+          color: isSelected
+              ? colorScheme.primary.withValues(alpha: .12)
+              : Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(DesignConstants.borderRadiusM),
             side: isToday && !isSelected
@@ -1587,14 +1503,14 @@ class _DiaryDayButton extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             borderRadius: BorderRadius.circular(DesignConstants.borderRadiusM),
-            child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     weekday,
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: foreground,
                       fontWeight: FontWeight.w700,

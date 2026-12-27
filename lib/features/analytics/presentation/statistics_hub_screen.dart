@@ -306,8 +306,18 @@ class _StatisticsHubScreenView extends StatelessWidget {
         children.add(const SizedBox(height: DesignConstants.spacingL));
       }
     } else {
+      children.add(
+        AppSectionHeader(
+          title: l10n.statisticsPinnedTitle,
+          action: TextButton(
+            onPressed: () => _showAllData(context, viewModel),
+            child: Text(l10n.statisticsAllDataAction),
+          ),
+          padding: EdgeInsets.zero,
+        ),
+      );
       for (final card in ids) {
-        if (children.isNotEmpty) {
+        if (children.length > 1) {
           children.add(const SizedBox(height: DesignConstants.spacingS));
         }
         children.add(
@@ -322,8 +332,6 @@ class _StatisticsHubScreenView extends StatelessWidget {
           ),
         );
       }
-      children.add(const SizedBox(height: DesignConstants.spacingL));
-      children.add(_buildAllDataShortcut(context, viewModel, l10n));
     }
 
     children.add(const BottomContentSpacer());
@@ -436,37 +444,14 @@ class _StatisticsHubScreenView extends StatelessWidget {
     );
   }
 
-  Widget _buildAllDataShortcut(
-    BuildContext context,
-    StatisticsHubViewModel viewModel,
-    AppLocalizations l10n,
-  ) {
-    return SummaryCard(
-      margin: EdgeInsets.zero,
-      padding: EdgeInsets.zero,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => StatisticsHubScreen(
-            showAllData: true,
-            initialBlockType: viewModel.activeBlockType,
-            initialAnchorDate: viewModel.anchorDate,
-            initialIsRolling: viewModel.isRolling,
-          ),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(DesignConstants.spacingL),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.statisticsAllDataAction,
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
-              ),
-            ),
-            AnalyticsCardBase.buildDrillDownHint(context),
-          ],
+  void _showAllData(BuildContext context, StatisticsHubViewModel viewModel) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => StatisticsHubScreen(
+          showAllData: true,
+          initialBlockType: viewModel.activeBlockType,
+          initialAnchorDate: viewModel.anchorDate,
+          initialIsRolling: viewModel.isRolling,
         ),
       ),
     );
@@ -563,9 +548,8 @@ class _StatisticsHubScreenView extends StatelessWidget {
                   emptyStateMessage: emptyMessage,
                 ),
                 onSourceVisibilityChanged: setHidden,
-                builder: (_) => const StepsModuleScreen(
-                  initialScope: StepsScope.week,
-                ),
+                builder: (_) =>
+                    const StepsModuleScreen(initialScope: StepsScope.week),
               ),
             );
           },
@@ -922,24 +906,21 @@ class _StatisticsHubScreenView extends StatelessWidget {
             const SizedBox(height: DesignConstants.spacingXS),
             Text(
               weightText,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(
               changeText ?? l10n.all_measurements_no_cap,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.outline,
-              ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: Theme.of(context).colorScheme.outline),
             ),
           ] else ...[
             const SizedBox(height: DesignConstants.spacingXS),
             Text(
               l10n.all_measurements_no_cap,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.outline,
-              ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: Theme.of(context).colorScheme.outline),
             ),
           ],
         ],

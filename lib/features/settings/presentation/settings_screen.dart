@@ -19,7 +19,7 @@ import '../../../services/off_catalog_country_service.dart';
 import '../../../services/unit_service.dart';
 import '../../app/presentation/widgets/glass_bottom_menu.dart';
 import '../../../widgets/common/global_app_bar.dart';
-import '../../../widgets/common/summary_card.dart';
+import 'widgets/settings_group.dart';
 import 'ai_settings_screen.dart';
 import 'appearance_settings_screen.dart';
 import 'developer_settings_screen.dart';
@@ -313,7 +313,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ExperienceLevel.advanced => l10n.experienceLevelAdvanced,
       ExperienceLevel.pro => l10n.experienceLevelPro,
     };
-    final topPadding = MediaQuery.of(context).padding.top + kToolbarHeight;
+    final topPadding = MediaQuery.paddingOf(context).top + kToolbarHeight;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -332,13 +332,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           children: [
             AppSectionHeader(
               key: const Key('settings_section_app'),
+              isFirst: true,
               title: l10n.settingsSectionApp,
             ),
-            Column(
+            SettingsGroup(
               children: [
-                _buildNavigationCard(
-                  context: context,
-                  icon: LucideIcons.palette,
+                AppSettingsRow.navigation(
+                  leading: const Icon(LucideIcons.palette, size: 22),
                   title: l10n.settingsAppearance,
                   subtitle: l10n.settingsAppearanceSubtitle,
                   onTap: () {
@@ -348,12 +348,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     );
                   },
-                  tileKey: const Key('settings_appearance_entry'),
-                  wrapInCard: false,
+                  key: const Key('settings_appearance_entry'),
                 ),
-                _buildNavigationCard(
-                  context: context,
-                  icon: LucideIcons.bell,
+                AppSettingsRow.navigation(
+                  leading: const Icon(LucideIcons.bell, size: 22),
                   title: l10n.notificationSettingsTitle,
                   subtitle: l10n.notificationSettingsSubtitle,
                   onTap: () {
@@ -364,12 +362,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     );
                   },
-                  tileKey: const Key('settings_goal_notifications_entry'),
-                  wrapInCard: false,
+                  key: const Key('settings_goal_notifications_entry'),
                 ),
-                _buildNavigationCard(
-                  context: context,
-                  icon: LucideIcons.calculator,
+                AppSettingsRow.navigation(
+                  leading: const Icon(LucideIcons.calculator, size: 22),
                   title: l10n.calculationBasisTitle,
                   subtitle: l10n.calculationBasisSubtitle,
                   onTap: () async {
@@ -382,8 +378,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       hasStepsSettingsChanged = true;
                     }
                   },
-                  tileKey: const Key('settings_calculation_basis_entry'),
-                  wrapInCard: false,
+                  key: const Key('settings_calculation_basis_entry'),
                 ),
                 PlatformAdaptivePopupMenu<String>(
                   selectedValue: _overviewExtraNutrient,
@@ -426,8 +421,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     leading: Icon(
                       _getExtraNutrientIcon(_overviewExtraNutrient),
-                      size: 24,
-                      color: Theme.of(context).colorScheme.primary,
+                      size: 22,
                     ),
                   ),
                 ),
@@ -459,10 +453,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     subtitle: unitService.isMetric
                         ? '${l10n.onboardingUnitMetric} (${l10n.onboardingUnitMetricSubtitle})'
                         : '${l10n.onboardingUnitImperial} (${l10n.onboardingUnitImperialSubtitle})',
-                    leading: Icon(
+                    leading: const Icon(
                       LucideIcons.ruler_dimension_line,
-                      size: 24,
-                      color: Theme.of(context).colorScheme.primary,
+                      size: 22,
                     ),
                   ),
                 ),
@@ -500,11 +493,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: l10n.settingsTrainingExperienceTitle,
                     subtitle:
                         '${l10n.settingsTrainingExperienceSubtitle}\n$experienceLevelLabel',
-                    leading: Icon(
-                      LucideIcons.award,
-                      size: 24,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
+                    leading: const Icon(LucideIcons.award, size: 22),
                   ),
                 ),
                 PlatformAdaptivePopupMenu<AutonomyLevel>(
@@ -536,28 +525,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: l10n.settingsTrainingProgressionTitle,
                     subtitle:
                         '${l10n.settingsTrainingProgressionSubtitle}\n$autonomyLabel',
-                    leading: Icon(
-                      LucideIcons.trending_up,
-                      size: 24,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
+                    leading: const Icon(LucideIcons.trending_up, size: 22),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: DesignConstants.spacingXL),
             AppSectionHeader(
               key: const Key('settings_section_health_tracking'),
               title: l10n.settingsSectionHealthTracking,
             ),
-            Column(
+            SettingsGroup(
               children: [
-                _buildNavigationCard(
-                  context: context,
-                  icon: LucideIcons.heart_pulse,
+                AppSettingsRow.navigation(
+                  leading: const Icon(LucideIcons.heart_pulse, size: 22),
                   title: l10n.healthSettingsTitle,
                   subtitle: Platform.isIOS ? 'Apple Health' : 'Health Connect',
-                  tileKey: const Key('settings_health_entry'),
+                  key: const Key('settings_health_entry'),
                   onTap: () async {
                     final changed = await Navigator.of(context).push<bool>(
                       MaterialPageRoute(
@@ -571,24 +554,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       hasStepsSettingsChanged = true;
                     }
                   },
-                  wrapInCard: false,
                 ),
               ],
             ),
-            const SizedBox(height: DesignConstants.spacingXL),
             AppSectionHeader(
               key: const Key('settings_section_nutrition_data'),
               title: l10n.settingsSectionNutritionAndData,
             ),
-            Column(
+            SettingsGroup(
               children: [
-                _buildNavigationCard(
-                  context: context,
-                  icon: LucideIcons.sparkles,
+                AppSettingsRow.navigation(
+                  leading: const Icon(LucideIcons.sparkles, size: 22),
                   title: l10n.aiSettingsTitle,
                   subtitle: l10n.aiSettingsDescription,
-                  useGradientIcon: true,
-                  tileKey: const Key('settings_ai_entry'),
+                  key: const Key('settings_ai_entry'),
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
@@ -596,11 +575,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     );
                   },
-                  wrapInCard: false,
                 ),
-                _buildNavigationCard(
-                  context: context,
-                  icon: LucideIcons.database,
+                AppSettingsRow.navigation(
+                  leading: const Icon(LucideIcons.database, size: 22),
                   title: 'Fitness MCP',
                   subtitle: 'Connect your assistant and review changes',
                   onTap: () {
@@ -610,14 +587,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     );
                   },
-                  wrapInCard: false,
                 ),
-                _buildNavigationCard(
-                  context: context,
-                  icon: LucideIcons.database_backup,
+                AppSettingsRow.navigation(
+                  leading: const Icon(LucideIcons.database_backup, size: 22),
                   title: l10n.backup_and_import,
                   subtitle: l10n.backup_and_import_description,
-                  tileKey: const Key('settings_backup_import_entry'),
+                  key: const Key('settings_backup_import_entry'),
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
@@ -625,14 +600,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     );
                   },
-                  wrapInCard: false,
                 ),
-                _buildNavigationCard(
-                  context: context,
-                  icon: LucideIcons.cloud_download,
+                AppSettingsRow.navigation(
+                  leading: const Icon(LucideIcons.cloud_download, size: 22),
                   title: l10n.settingsUpdateFoodDatabase,
                   subtitle: l10n.settingsUpdateFoodDatabaseSubtitle,
-                  tileKey: const Key('settings_sync_off_database'),
+                  key: const Key('settings_sync_off_database'),
                   onTap: () async {
                     final result = await Navigator.of(context).push(
                       MaterialPageRoute(
@@ -651,7 +624,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       );
                     }
                   },
-                  wrapInCard: false,
                 ),
                 AppSettingsRow.navigation(
                   title: l10n.settingsFoodDbRegionTitle,
@@ -659,51 +631,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       '${l10n.settingsFoodDbRegionSubtitle}\n'
                       '${l10n.settingsFoodDbRegionCurrent}: '
                       '${_offCountryLabel(_activeOffCatalogCountry, l10n)}',
-                  leading: Icon(
-                    LucideIcons.earth,
-                    size: 24,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
+                  leading: const Icon(LucideIcons.earth, size: 22),
                   onTap: _showOffCatalogRegionPicker,
                 ),
                 AppSettingsRow.navigation(
                   title: l10n.settingsBaseFoodLanguageTitle,
                   subtitle: _baseFoodLanguageLabel(_baseFoodLanguage, l10n),
-                  leading: Icon(
-                    LucideIcons.languages,
-                    size: 24,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
+                  leading: const Icon(LucideIcons.languages, size: 22),
                   onTap: _showBaseFoodLanguagePicker,
                 ),
               ],
             ),
-            const SizedBox(height: DesignConstants.spacingXL),
             AppSectionHeader(
               key: const Key('settings_section_support_about'),
               title: l10n.settingsSectionSupportAbout,
             ),
-            Column(
+            SettingsGroup(
               children: [
-                _buildNavigationCard(
-                  context: context,
-                  icon: LucideIcons.compass,
+                AppSettingsRow.navigation(
+                  leading: const Icon(LucideIcons.compass, size: 22),
                   title: l10n.appTourRestartTitle,
                   subtitle: l10n.appTourRestartSubtitle,
-                  tileKey: const Key('settings_restart_app_tour_tile'),
+                  key: const Key('settings_restart_app_tour_tile'),
                   onTap: () async {
                     await AppTourService.instance.requestRestartFromSettings();
                     if (!context.mounted) return;
                     Navigator.of(context).popUntil((route) => route.isFirst);
                   },
-                  wrapInCard: false,
                 ),
-                _buildNavigationCard(
-                  context: context,
-                  icon: LucideIcons.message_square,
+                AppSettingsRow.navigation(
+                  leading: const Icon(LucideIcons.message_square, size: 22),
                   title: l10n.feedbackReportSettingsEntryTitle,
                   subtitle: l10n.feedbackReportSettingsEntrySubtitle,
-                  tileKey: const Key('settings_feedback_entry'),
+                  key: const Key('settings_feedback_entry'),
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
@@ -711,16 +671,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     );
                   },
-                  wrapInCard: false,
                 ),
                 AppSettingsRow.switchTile(
                   title: l10n.settingsTelemetryToggleTitle,
                   subtitle: l10n.settingsTelemetryToggleSubtitle,
-                  leading: Icon(
-                    LucideIcons.chart_bar,
-                    size: 24,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
+                  leading: const Icon(LucideIcons.chart_bar, size: 22),
                   value: _isTelemetryOptedIn,
                   onChanged: (value) async {
                     if (value) {
@@ -738,48 +693,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     setState(() => _isTelemetryOptedIn = value);
                   },
                 ),
+                AppSettingsRow.navigation(
+                  key: const Key('settings_reset_telemetry_data'),
+                  title: l10n.settingsTelemetryDeleteTitle,
+                  subtitle: l10n.settingsTelemetryDeleteSubtitle,
+                  leading: const Icon(LucideIcons.trash, size: 22),
+                  onTap: () async {
+                    final confirmed =
+                        await _showTelemetryDeletionConfirmation();
+                    if (!confirmed) return;
+                    await TelemetryService.instance.resetLocalData();
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(l10n.telemetryDeleteSuccess)),
+                    );
+                  },
+                ),
+                AppSettingsRow.navigation(
+                  key: const Key('settings_developer'),
+                  title: l10n.settingsDeveloperTitle,
+                  subtitle: l10n.settingsDeveloperSubtitle,
+                  leading: const Icon(LucideIcons.code, size: 22),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const DeveloperSettingsScreen(),
+                      ),
+                    );
+                  },
+                ),
               ],
             ),
-            const SizedBox(height: DesignConstants.spacingS),
-            AppLinkRow(
-              key: const Key('settings_reset_telemetry_data'),
-              title: l10n.settingsTelemetryDeleteTitle,
-              subtitle: l10n.settingsTelemetryDeleteSubtitle,
-              leading: Icon(
-                LucideIcons.trash,
-                size: 24,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              trailingIcon: LucideIcons.trash,
-              onTap: () async {
-                final confirmed = await _showTelemetryDeletionConfirmation();
-                if (!confirmed) return;
-                await TelemetryService.instance.resetLocalData();
-                if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.telemetryDeleteSuccess)),
-                );
-              },
-            ),
-            const SizedBox(height: DesignConstants.spacingS),
-            AppLinkRow(
-              key: const Key('settings_developer'),
-              title: l10n.settingsDeveloperTitle,
-              subtitle: l10n.settingsDeveloperSubtitle,
-              leading: Icon(
-                LucideIcons.code,
-                size: 24,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const DeveloperSettingsScreen(),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: DesignConstants.spacingXL),
             AppSectionHeader(
               key: const Key('settings_section_reset'),
               title: l10n.localDataDeletionCardTitle,
@@ -980,53 +924,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
 
     return result ?? false;
-  }
-
-  // Note (Card Morph Policy): Settings sub-screens deliberately use standard
-  // MaterialPageRoute transitions without CardMorphRoute: settings items are
-  // configuration rows within categorized sections rather than standalone primary
-  // content entities where card expansion would feel unnatural.
-  Widget _buildNavigationCard({
-    required BuildContext context,
-    IconData? icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-    Key? tileKey,
-    bool useGradientIcon = false,
-    bool wrapInCard = true,
-  }) {
-    Widget? leadingWidget;
-    if (icon != null) {
-      if (useGradientIcon) {
-        leadingWidget = ShaderMask(
-          blendMode: BlendMode.srcIn,
-          shaderCallback: (bounds) =>
-              DesignConstants.createAiGradientShader(bounds),
-          child: Icon(icon, size: 24),
-        );
-      } else {
-        leadingWidget = Icon(
-          icon,
-          size: 24,
-          color: Theme.of(context).colorScheme.primary,
-        );
-      }
-    }
-
-    final tile = AppSettingsRow.navigation(
-      key: tileKey,
-      title: title,
-      subtitle: subtitle,
-      leading: leadingWidget,
-      onTap: onTap,
-    );
-
-    if (!wrapInCard) {
-      return tile;
-    }
-
-    return SummaryCard(padding: EdgeInsets.zero, child: tile);
   }
 
   String _getExtraNutrientLabel(AppLocalizations l10n, String key) {

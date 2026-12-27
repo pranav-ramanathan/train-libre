@@ -191,7 +191,9 @@ class AiMealCaptureTourOverlay extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: DesignConstants.spacingM),
-                        Row(
+                        OverflowBar(
+                          alignment: MainAxisAlignment.spaceBetween,
+                          overflowAlignment: OverflowBarAlignment.end,
                           children: [
                             TextButton(
                               onPressed: onSkip,
@@ -205,7 +207,6 @@ class AiMealCaptureTourOverlay extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const Spacer(),
                             AppButton.primary(
                               onPressed: onNext,
                               label: nextLabel,

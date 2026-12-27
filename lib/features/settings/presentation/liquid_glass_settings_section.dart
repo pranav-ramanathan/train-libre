@@ -73,8 +73,8 @@ class _GlassSlider extends StatelessWidget {
             TextButton(
               onPressed:
                   (value - ThemeService.defaultGlassAppearance).abs() < 0.0001
-                      ? null
-                      : () => onChanged(ThemeService.defaultGlassAppearance),
+                  ? null
+                  : () => onChanged(ThemeService.defaultGlassAppearance),
               style: TextButton.styleFrom(
                 minimumSize: const Size(44, 40),
                 padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -144,6 +144,7 @@ class _GlassPreview extends StatelessWidget {
                           child: SizedBox(
                             height: DesignConstants.bottomNavigationBarHeight,
                             child: MainNavigationBar(
+                              glassPreview: true,
                               selectedIndex: 1,
                               onTabSelected: _ignoreTab,
                             ),

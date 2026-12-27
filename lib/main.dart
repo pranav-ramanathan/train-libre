@@ -585,7 +585,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
     );
 
-    const cardDark = Color(0xFF1C1C1E);
+    const cardDark = DesignConstants.summaryCardDarkMode;
     const cardLight = Colors.white;
 
     return DynamicColorBuilder(
@@ -624,10 +624,13 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                 primary: lightPrimary,
               ),
               surface: Colors.white,
+              onSurface: const Color(0xFF1D1D1E),
+              onSurfaceVariant: const Color(0xFF666769),
+              outlineVariant: const Color(0xFFE8E9EB),
               error: DesignConstants.brandRedColor,
             );
 
-        // --- Dark scheme from seed + OLED black ---
+        // --- Dark scheme from seed ---
         final seededDark = ColorScheme.fromSeed(
           seedColor: darkPrimary,
           brightness: Brightness.dark,
@@ -638,20 +641,24 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             brightness: Brightness.dark,
             primary: darkPrimary,
           ),
-          surface: Colors.black,
-          surfaceDim: Colors.black,
-          surfaceBright: Colors.black,
-          surfaceContainerLowest: Colors.black,
-          surfaceContainerLow: Colors.black,
-          surfaceContainer: Colors.black,
-          surfaceContainerHigh: Colors.black,
-          surfaceContainerHighest: Colors.black,
+          surface: cardDark,
+          onSurface: const Color(0xFFF1F1F1),
+          onSurfaceVariant: const Color(0xFFACADAF),
+          outlineVariant: const Color(0xFF2C2C2C),
+          surfaceDim: const Color(0xFF131313),
+          surfaceBright: const Color(0xFF292A2C),
+          surfaceContainerLowest: const Color(0xFF131313),
+          surfaceContainerLow: cardDark,
+          surfaceContainer: cardDark,
+          surfaceContainerHigh: const Color(0xFF242425),
+          surfaceContainerHighest: const Color(0xFF292A2C),
           error: DesignConstants.brandRedColor,
         );
 
         // --- Light theme (Material 2, but with ColorScheme from seed) ---
         final baseLightTheme = ThemeData(
-          useMaterial3: false, // No Material You
+          useMaterial3: false,
+          fontFamily: 'Open Runde',
           colorScheme: lightScheme,
           extensions: [
             AppSurfaces(summaryCard: cardLight),
@@ -668,7 +675,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             ),
           ],
           primaryColor: lightScheme.primary, // Accent in Material 2 contexts
-          scaffoldBackgroundColor: const Color(0xFFF2F2F7),
+          scaffoldBackgroundColor: const Color(0xFFFAFAFA),
           canvasColor: Colors.white,
           cardColor: cardLight,
 
@@ -744,74 +751,74 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
           textTheme: const TextTheme(
             displayLarge: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Headline Serif',
               fontSize: 32,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
+              fontWeight: FontWeight.w400,
+              color: Color(0xFF1D1D1E),
             ),
             headlineLarge: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Headline Serif',
               fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
+              fontWeight: FontWeight.w400,
+              color: Color(0xFF1D1D1E),
             ),
             headlineMedium: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Headline Serif',
               fontSize: 34,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
+              fontWeight: FontWeight.w400,
+              color: Color(0xFF1D1D1E),
             ),
             headlineSmall: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Headline Serif',
               fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
+              fontWeight: FontWeight.w400,
+              color: Color(0xFF1D1D1E),
             ),
             titleLarge: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Open Runde',
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: Colors.black87,
+              color: Color(0xFF1D1D1E),
             ),
             titleMedium: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Open Runde',
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Colors.black87,
+              color: Color(0xFF1D1D1E),
             ),
             bodyLarge: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Open Runde',
               fontSize: 16,
-              color: Colors.black87,
+              color: Color(0xFF1D1D1E),
             ),
             bodyMedium: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Open Runde',
               fontSize: 14,
-              color: Colors.black87,
+              color: Color(0xFF1D1D1E),
             ),
             bodySmall: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Open Runde',
               fontSize: 12,
-              color: Colors.black54,
+              color: Color(0xFF666769),
             ),
             labelLarge: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Open Runde',
               fontSize: 14,
               fontWeight: FontWeight.bold,
               color: Color(0xFF757575), // grey[600]
               letterSpacing: 0.2,
             ),
             labelMedium: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Open Runde',
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: Colors.black54,
+              color: Color(0xFF666769),
             ),
             labelSmall: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Open Runde',
               fontSize: 10,
               fontWeight: FontWeight.bold,
-              color: Colors.black54,
+              color: Color(0xFF666769),
             ),
           ),
 
@@ -876,7 +883,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
         // --- Dark theme (Material 2, OLED, accent from seed) ---
         final baseDarkTheme = ThemeData(
-          useMaterial3: false, // No Material You
+          useMaterial3: false,
+          fontFamily: 'Open Runde',
           colorScheme: darkScheme,
           extensions: [
             AppSurfaces(summaryCard: cardDark),
@@ -893,8 +901,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             ),
           ],
           primaryColor: darkScheme.primary, // Accent in Material 2 contexts
-          scaffoldBackgroundColor: Colors.black,
-          canvasColor: Colors.black,
+          scaffoldBackgroundColor: const Color(0xFF131313),
+          canvasColor: cardDark,
           cardColor: cardDark,
 
           splashFactory: NoSplash.splashFactory,
@@ -969,71 +977,71 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
           textTheme: const TextTheme(
             displayLarge: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Headline Serif',
               fontSize: 32,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w400,
               color: Colors.white,
             ),
             headlineLarge: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Headline Serif',
               fontSize: 24,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w400,
               color: Colors.white,
             ),
             headlineMedium: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Headline Serif',
               fontSize: 34,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w400,
               color: Colors.white,
             ),
             headlineSmall: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Headline Serif',
               fontSize: 24,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w400,
               color: Colors.white,
             ),
             titleLarge: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Open Runde',
               fontSize: 20,
               fontWeight: FontWeight.bold,
               color: Colors.white,
             ),
             titleMedium: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Open Runde',
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: Colors.white,
             ),
             bodyLarge: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Open Runde',
               fontSize: 16,
               color: Colors.white,
             ),
             bodyMedium: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Open Runde',
               fontSize: 14,
               color: Colors.white,
             ),
             bodySmall: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Open Runde',
               fontSize: 12,
               color: Colors.white,
             ),
             labelLarge: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Open Runde',
               fontSize: 14,
               fontWeight: FontWeight.bold,
               color: Colors.white,
               letterSpacing: 0.2,
             ),
             labelMedium: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Open Runde',
               fontSize: 12,
               fontWeight: FontWeight.bold,
               color: Colors.white,
             ),
             labelSmall: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Open Runde',
               fontSize: 10,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -1106,7 +1114,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
           localizationsDelegates: appLocalizationDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          title: "Train Libre",
+          title: "Upstride",
           theme: baseLightTheme,
           darkTheme: baseDarkTheme,
           themeMode: themeService.themeMode,

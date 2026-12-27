@@ -1,8 +1,41 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:train_libre/features/diary/presentation/diary_screen.dart';
+import 'package:train_libre/generated/app_localizations.dart';
 import 'package:train_libre/features/diary/presentation/diary_view_model.dart';
 import 'package:train_libre/util/date_util.dart';
 
 void main() {
+  testWidgets(
+    'the first diary frame shows the selected day at large text sizes',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+              child: SizedBox(
+                width: 206,
+                child: DiaryAppBar(diaryKey: GlobalKey<DiaryScreenState>()),
+              ),
+            ),
+          ),
+        ),
+      );
+      final date = DateFormat.yMMMMEEEEd('en')
+          .format(resolveDiaryInitialDate());
+      expect(
+        find.bySemanticsLabel(RegExp(RegExp.escape(date))),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   group('Diary date state', () {
     test('normalizes diary dates to local calendar days', () {
       final date = DateTime(2026, 5, 4, 23, 45, 12);

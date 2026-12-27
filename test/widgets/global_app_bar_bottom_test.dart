@@ -34,7 +34,7 @@ void main() {
   });
 
   testWidgets(
-    'GlobalAppBar renders top-to-bottom ProgressiveBlur fade without bottom glass rim',
+    'GlobalAppBar covers the toolbar without compositing a backdrop while scrolling',
     (tester) async {
       tester.view.physicalSize = const Size(400, 800);
       tester.view.devicePixelRatio = 1;
@@ -56,23 +56,19 @@ void main() {
         of: find.byType(GlobalAppBar),
         matching: find.byType(ProgressiveBlur),
       );
-      expect(blurFinder, findsOneWidget);
-      final progressiveBlur = tester.widget<ProgressiveBlur>(blurFinder);
-      expect(progressiveBlur.direction, ProgressiveBlurDirection.topToBottom);
-      expect(progressiveBlur.maxSigma, greaterThan(0));
-
-      final glassFinder = find.descendant(
-        of: find.byType(GlobalAppBar),
-        matching: find.byType(GlassContainer),
+      expect(blurFinder, findsNothing);
+      expect(find.byType(BackdropFilter), findsNothing);
+      final toolbar = tester.widget<AppBar>(find.byType(AppBar));
+      expect(toolbar.backgroundColor, ThemeData.dark().scaffoldBackgroundColor);
+      expect(toolbar.backgroundColor!.a, 1);
+      final border = toolbar.shape! as Border;
+      expect(border.bottom.width, 1);
+      expect(border.bottom.color, ThemeData.dark().colorScheme.outlineVariant);
+      expect(
+        tester.getRect(find.byType(AppBar)),
+        tester.getRect(find.byType(GlobalAppBar)),
       );
-      expect(glassFinder, findsNothing);
-
-      final appBarRect = tester.getRect(find.byType(GlobalAppBar));
-      final blurRect = tester.getRect(blurFinder);
-      expect(blurRect.top, closeTo(appBarRect.top, 0.001));
-      expect(blurRect.left, closeTo(appBarRect.left, 0.001));
-      expect(blurRect.right, closeTo(appBarRect.right, 0.001));
-      expect(blurRect.bottom, closeTo(appBarRect.bottom + 8.0, 0.001));
+      expect(find.text('Statistiken'), findsOneWidget);
     },
   );
 }

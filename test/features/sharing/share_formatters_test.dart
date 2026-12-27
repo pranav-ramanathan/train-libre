@@ -20,7 +20,7 @@ void main() {
   SharedPreferences.setMockInitialValues({});
   final english = _labels();
   final german = _labels(
-    sharedWithTrainLibre: 'Geteilt mit Train Libre',
+    sharedWithTrainLibre: 'Geteilt mit Upstride',
     volume: 'Volumen',
     reps: 'Wdh',
     warmupSuffix: 'Aufwärmen',
@@ -75,7 +75,7 @@ void main() {
       expect(text, contains('Set 1: 80 kg x 8'));
       expect(text, contains('Set 2: 80 kg x 7'));
       expect(text, isNot(contains('[Work')));
-      expect(text, contains('Shared with Train Libre'));
+      expect(text, contains('Shared with Upstride'));
       expect(text, contains('https://github.com/rfivesix/train-libre'));
       expect(text, isNot(contains('workoutLogId')));
     });
@@ -213,7 +213,7 @@ void main() {
       expect(text, contains('- 1 warm-up set x 15–20 reps'));
       expect(text, contains('- 3 work sets x 8–12 reps'));
       expect(text, contains('- 1 failure set x 10–15 reps'));
-      expect(text, contains('Shared with Train Libre'));
+      expect(text, contains('Shared with Upstride'));
       expect(text, contains('https://github.com/rfivesix/train-libre'));
     });
 
@@ -238,7 +238,7 @@ void main() {
       expect(text, contains('- 2 Aufwärmsätze x 15–20 Wdh'));
       expect(text, contains('- 1 Arbeitssatz x 8–12 Wdh'));
       expect(text, contains('- 3 Sätze bis zum Muskelversagen x 10–15 Wdh'));
-      expect(text, contains('Geteilt mit Train Libre'));
+      expect(text, contains('Geteilt mit Upstride'));
       expect(text, contains('https://github.com/rfivesix/train-libre'));
     });
 
@@ -275,7 +275,7 @@ void main() {
 }
 
 ShareLabels _labels({
-  String sharedWithTrainLibre = 'Shared with Train Libre',
+  String sharedWithTrainLibre = 'Shared with Upstride',
   String volume = 'Volume',
   String reps = 'reps',
   String warmupSuffix = 'Warm-up',
@@ -285,7 +285,7 @@ ShareLabels _labels({
   String Function(ShareSetType, int) setTypeCompact = _englishSetTypeCompact,
 }) {
   return ShareLabels(
-    appName: 'Train Libre',
+    appName: 'Upstride',
     sharedWithTrainLibre: sharedWithTrainLibre,
     freeWorkoutTitle: 'Free Workout',
     duration: 'Duration',

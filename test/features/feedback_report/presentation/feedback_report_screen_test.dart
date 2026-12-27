@@ -22,7 +22,7 @@ class _FakeDiagnosticsProvider implements FeedbackReportDiagnosticsProvider {
 
 Future<PackageInfo> _mockPackageInfo() async {
   return PackageInfo(
-    appName: 'Train Libre',
+    appName: 'Upstride',
     packageName: 'com.example.trainlibre',
     version: '0.8.6',
     buildNumber: '80014',
@@ -135,7 +135,7 @@ void main() {
     await _tapGeneratePreview(tester);
 
     var text = await _previewText(tester);
-    expect(text, contains('Train Libre Feedback Report'));
+    expect(text, contains('Upstride Feedback Report'));
     expect(text, contains('Observed a calorie target jump.'));
     expect(text, contains('adaptive_marker: yes'));
     expect(text, contains('backup_marker: yes'));

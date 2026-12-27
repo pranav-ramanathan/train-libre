@@ -87,7 +87,7 @@ void main() {
   ) async {
     await _pumpColorSettings(tester);
 
-    expect(find.text('Train Libre'), findsOneWidget);
+    expect(find.text('Upstride'), findsOneWidget);
     expect(find.text('Black & white'), findsOneWidget);
     expect(find.text('Blue'), findsOneWidget);
     expect(find.text('Teal'), findsOneWidget);

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_de.dart';
@@ -84,8 +84,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -93,9 +92,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -551,7 +548,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Train Libre'**
+  /// **'Upstride'**
   String get appTitle;
 
   /// No description provided for @bannerText.
@@ -1079,7 +1076,7 @@ abstract class AppLocalizations {
   /// No description provided for @drawerMenuTitle.
   ///
   /// In en, this message translates to:
-  /// **'Train Libre Menu'**
+  /// **'Upstride Menu'**
   String get drawerMenuTitle;
 
   /// No description provided for @drawerDashboard.
@@ -1409,7 +1406,7 @@ abstract class AppLocalizations {
   /// No description provided for @appInitFailed.
   ///
   /// In en, this message translates to:
-  /// **'Train Libre could not start. Your saved data was not deleted. Please try again.'**
+  /// **'Upstride could not start. Your saved data was not deleted. Please try again.'**
   String get appInitFailed;
 
   /// No description provided for @appInitInitializing.
@@ -1991,7 +1988,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareImportConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Import to Train Libre'**
+  /// **'Import to Upstride'**
   String get shareImportConfirm;
 
   /// No description provided for @shareImportSuccess.
@@ -2075,13 +2072,13 @@ abstract class AppLocalizations {
   /// No description provided for @sharedFromTrainLibre.
   ///
   /// In en, this message translates to:
-  /// **'Shared from Train Libre'**
+  /// **'Shared from Upstride'**
   String get sharedFromTrainLibre;
 
   /// No description provided for @sharedWithTrainLibre.
   ///
   /// In en, this message translates to:
-  /// **'Shared with Train Libre'**
+  /// **'Shared with Upstride'**
   String get sharedWithTrainLibre;
 
   /// No description provided for @shareImageSummary.
@@ -2333,7 +2330,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupFileSubject.
   ///
   /// In en, this message translates to:
-  /// **'Train Libre App Backup - {timestamp}'**
+  /// **'Upstride App Backup - {timestamp}'**
   String backupFileSubject(String timestamp);
 
   /// No description provided for @foodItemSubtitle.
@@ -3521,13 +3518,13 @@ abstract class AppLocalizations {
   /// No description provided for @feedbackReportEmailSubject.
   ///
   /// In en, this message translates to:
-  /// **'Train Libre feedback report'**
+  /// **'Upstride feedback report'**
   String get feedbackReportEmailSubject;
 
   /// No description provided for @feedbackReportReportTitle.
   ///
   /// In en, this message translates to:
-  /// **'Train Libre Feedback Report'**
+  /// **'Upstride Feedback Report'**
   String get feedbackReportReportTitle;
 
   /// No description provided for @feedbackReportReportGeneratedAt.
@@ -3623,7 +3620,7 @@ abstract class AppLocalizations {
   /// Onboarding slide 1 title
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Train Libre'**
+  /// **'Welcome to Upstride'**
   String get onbWelcomeTitle;
 
   /// Onboarding slide 1 description
@@ -3653,7 +3650,7 @@ abstract class AppLocalizations {
   /// Onboarding slide 3 description
   ///
   /// In en, this message translates to:
-  /// **'Train Libre stores records mainly on the device. Optional features can send or copy data outside it.'**
+  /// **'Upstride stores records mainly on the device. Optional features can send or copy data outside it.'**
   String get onbPrivacyBody;
 
   /// Onboarding final slide title
@@ -3989,13 +3986,13 @@ abstract class AppLocalizations {
   /// No description provided for @dataManagementBackupTitle.
   ///
   /// In en, this message translates to:
-  /// **'Train Libre Data Backup'**
+  /// **'Upstride Data Backup'**
   String get dataManagementBackupTitle;
 
   /// No description provided for @dataManagementBackupDescription.
   ///
   /// In en, this message translates to:
-  /// **'Back up or restore your Train Libre records and preview images. Original photos stay on this device.'**
+  /// **'Back up or restore your Upstride records and preview images. Original photos stay on this device.'**
   String get dataManagementBackupDescription;
 
   /// No description provided for @exportEncrypted.
@@ -4151,7 +4148,7 @@ abstract class AppLocalizations {
   /// No description provided for @autoBackupRequestAccessSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'To automatically back up your data, Train Libre needs access to a folder you choose. Your backups will be stored there.'**
+  /// **'To automatically back up your data, Upstride needs access to a folder you choose. Your backups will be stored there.'**
   String get autoBackupRequestAccessSubtitle;
 
   /// No description provided for @snackbarAutoBackupSuccess.
@@ -4211,7 +4208,7 @@ abstract class AppLocalizations {
   /// No description provided for @localDataDeletionSuccessBody.
   ///
   /// In en, this message translates to:
-  /// **'Train Libre will return to its initial setup state.'**
+  /// **'Upstride will return to its initial setup state.'**
   String get localDataDeletionSuccessBody;
 
   /// No description provided for @localDataDeletionFailed.
@@ -5111,7 +5108,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMaterialColorsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Use dynamic system colors (Material You) instead of the Train Libre brand accent'**
+  /// **'Use dynamic system colors (Material You) instead of the Upstride brand accent'**
   String get settingsMaterialColorsSubtitle;
 
   /// No description provided for @settingsAppColorTitle.
@@ -5129,7 +5126,7 @@ abstract class AppLocalizations {
   /// No description provided for @appColorPresetTrainLibre.
   ///
   /// In en, this message translates to:
-  /// **'Train Libre'**
+  /// **'Upstride'**
   String get appColorPresetTrainLibre;
 
   /// No description provided for @appColorPresetMonochrome.
@@ -5513,7 +5510,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingWelcomeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Train Libre'**
+  /// **'Welcome to Upstride'**
   String get onboardingWelcomeTitle;
 
   /// No description provided for @onboardingWelcomeSubtitle.
@@ -5531,61 +5528,61 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingMissionBody.
   ///
   /// In en, this message translates to:
-  /// **'Train Libre is for dedicated natural bodybuilders who demand science-based, data-driven progress.'**
+  /// **'Upstride is for dedicated natural bodybuilders who demand science-based, data-driven progress.'**
   String get onboardingMissionBody;
 
   /// No description provided for @onboardingFeatureWorkoutTitle.
   ///
   /// In en, this message translates to:
-  /// **'Workout Tracker'**
+  /// **'Training'**
   String get onboardingFeatureWorkoutTitle;
 
   /// No description provided for @onboardingFeatureWorkoutBody.
   ///
   /// In en, this message translates to:
-  /// **'Log sets (RPE) and follow your muscle recovery.'**
+  /// **'Log sets, effort and recovery.'**
   String get onboardingFeatureWorkoutBody;
 
   /// No description provided for @onboardingFeatureTdeeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Adaptive TDEE'**
+  /// **'Energy'**
   String get onboardingFeatureTdeeTitle;
 
   /// No description provided for @onboardingFeatureTdeeBody.
   ///
   /// In en, this message translates to:
-  /// **'An integrated Kalman filter calculates your real calorie expenditure.'**
+  /// **'Estimate daily calorie burn from your logs.'**
   String get onboardingFeatureTdeeBody;
 
   /// No description provided for @onboardingFeatureNutritionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Nutrition & Water'**
+  /// **'Nutrition'**
   String get onboardingFeatureNutritionTitle;
 
   /// No description provided for @onboardingFeatureNutritionBody.
   ///
   /// In en, this message translates to:
-  /// **'Track macros, water, and use optional AI image recognition.'**
+  /// **'Track meals, macros and water.'**
   String get onboardingFeatureNutritionBody;
 
   /// No description provided for @onboardingFeaturePrivacyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Local-first & privacy'**
+  /// **'Stored on this device'**
   String get onboardingFeaturePrivacyTitle;
 
   /// No description provided for @onboardingFeaturePrivacyBody.
   ///
   /// In en, this message translates to:
-  /// **'No accounts, no forced cloud. Your data belongs to you.'**
+  /// **'No account required. Cloud backup is optional.'**
   String get onboardingFeaturePrivacyBody;
 
   /// No description provided for @onboardingSettingsHint.
   ///
   /// In en, this message translates to:
-  /// **'All settings can be changed later at any time in Settings.'**
+  /// **'You can change your details later in Settings.'**
   String get onboardingSettingsHint;
 
   /// No description provided for @adaptiveRatePerWeekLabel.
@@ -5669,7 +5666,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingDobUnderageError.
   ///
   /// In en, this message translates to:
-  /// **'You must be at least 16 years old to use Train Libre.'**
+  /// **'You must be at least 16 years old to use Upstride.'**
   String get onboardingDobUnderageError;
 
   /// No description provided for @onboardingWeightTitle.
@@ -5771,7 +5768,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingAiHealthSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Optional setup: configure AI meal capture with BYOK (Bring Your Own Key) and choose which health data Train Libre may read.'**
+  /// **'Optional setup: configure AI meal capture with BYOK (Bring Your Own Key) and choose which health data Upstride may read.'**
   String get onboardingAiHealthSubtitle;
 
   /// No description provided for @onboardingOpenSettings.
@@ -8338,7 +8335,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingContinueSetup.
   ///
   /// In en, this message translates to:
-  /// **'Set Up Profile'**
+  /// **'Set up profile'**
   String get onboardingContinueSetup;
 
   /// No description provided for @onboardingRestoreFromBackup.
@@ -9388,7 +9385,7 @@ abstract class AppLocalizations {
   /// No description provided for @adaptiveExtraCardioHelp.
   ///
   /// In en, this message translates to:
-  /// **'Include jogging, running, cycling, swimming, or other endurance sessions not logged as Train Libre workouts.'**
+  /// **'Include jogging, running, cycling, swimming, or other endurance sessions not logged as Upstride workouts.'**
   String get adaptiveExtraCardioHelp;
 
   /// No description provided for @onboardingAdaptiveGoalTitle.
@@ -10190,7 +10187,7 @@ abstract class AppLocalizations {
   /// No description provided for @pulseMethodNote.
   ///
   /// In en, this message translates to:
-  /// **'Train Libre uses resting pulse from Apple Health or Health Connect when available. Otherwise it estimates resting pulse from heart rate samples.'**
+  /// **'Upstride uses resting pulse from Apple Health or Health Connect when available. Otherwise it estimates resting pulse from heart rate samples.'**
   String get pulseMethodNote;
 
   /// No description provided for @pulseSampleCount.
@@ -10412,13 +10409,13 @@ abstract class AppLocalizations {
   /// No description provided for @healthExportAppleHealthSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'One-way export to Apple Health. Train Libre reads only its own exported records so edits can safely replace them.'**
+  /// **'One-way export to Apple Health. Upstride reads only its own exported records so edits can safely replace them.'**
   String get healthExportAppleHealthSubtitle;
 
   /// No description provided for @healthExportHealthConnectSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'One-way export from Train Libre to Health Connect'**
+  /// **'One-way export from Upstride to Health Connect'**
   String get healthExportHealthConnectSubtitle;
 
   /// No description provided for @healthExportAppleHealthStatusTitle.
@@ -10442,7 +10439,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthConnectWeightImportSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Import weight and body-fat values from scales and other apps. Train Libre records are ignored.'**
+  /// **'Import weight and body-fat values from scales and other apps. Upstride records are ignored.'**
   String get healthConnectWeightImportSubtitle;
 
   /// No description provided for @appleHealthWeightImportTitle.
@@ -10454,7 +10451,7 @@ abstract class AppLocalizations {
   /// No description provided for @appleHealthWeightImportSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Import weight, body fat, and waist measurements from Apple Health. Train Libre records are ignored.'**
+  /// **'Import weight, body fat, and waist measurements from Apple Health. Upstride records are ignored.'**
   String get appleHealthWeightImportSubtitle;
 
   /// No description provided for @healthConnectWeightImportReady.
@@ -10898,7 +10895,7 @@ abstract class AppLocalizations {
   /// No description provided for @about_train_libre.
   ///
   /// In en, this message translates to:
-  /// **'About Train Libre'**
+  /// **'About Upstride'**
   String get about_train_libre;
 
   /// No description provided for @legal_notice.
@@ -10976,7 +10973,7 @@ abstract class AppLocalizations {
   /// No description provided for @health_permission_dialog_body.
   ///
   /// In en, this message translates to:
-  /// **'Train Libre uses step data for daily and weekly statistics. Imported data can also be included in backups or shared with AI when you use that feature. Manage health access in your device settings.'**
+  /// **'Upstride uses step data for daily and weekly statistics. Imported data can also be included in backups or shared with AI when you use that feature. Manage health access in your device settings.'**
   String get health_permission_dialog_body;
 
   /// No description provided for @health_permission_continue.
@@ -11024,7 +11021,7 @@ abstract class AppLocalizations {
   /// No description provided for @legal_update_body.
   ///
   /// In en, this message translates to:
-  /// **'We have updated our Privacy Policy and Terms of Service (Version {version}). To continue using Train Libre, please acknowledge the updated terms. All your existing data remains safely stored on your device.'**
+  /// **'We have updated our Privacy Policy and Terms of Service (Version {version}). To continue using Upstride, please acknowledge the updated terms. All your existing data remains safely stored on your device.'**
   String legal_update_body(String version);
 
   /// No description provided for @i_agree_to_updated_privacy_policy.
@@ -11312,7 +11309,7 @@ abstract class AppLocalizations {
   /// No description provided for @infoTdeeTechnicalExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Train Libre estimates maintenance as a dynamic hidden state with a recursive Kalman filter. Weekly process uncertainty lets the estimate follow real metabolic changes, while observation uncertainty limits reactions to water weight and incomplete logs. A separate capped trajectory controller may adjust the calorie target after two consistent rate errors without changing the maintenance estimate.'**
+  /// **'Upstride estimates maintenance as a dynamic hidden state with a recursive Kalman filter. Weekly process uncertainty lets the estimate follow real metabolic changes, while observation uncertainty limits reactions to water weight and incomplete logs. A separate capped trajectory controller may adjust the calorie target after two consistent rate errors without changing the maintenance estimate.'**
   String get infoTdeeTechnicalExplanation;
 
   /// No description provided for @infoRecoveryTitle.
@@ -12253,7 +12250,7 @@ abstract class AppLocalizations {
   /// No description provided for @reviewPromptTitle.
   ///
   /// In en, this message translates to:
-  /// **'Do you like Train Libre?'**
+  /// **'Do you like Upstride?'**
   String get reviewPromptTitle;
 
   /// No description provided for @reviewPromptSubtitle.
@@ -12331,7 +12328,7 @@ abstract class AppLocalizations {
   /// No description provided for @telemetryDeleteDialogBody.
   ///
   /// In en, this message translates to:
-  /// **'Train Libre will attempt to reset local telemetry identifiers and counters and request deletion from PostHog. The request may fail, does not confirm server-side deletion, and may not cover older identifiers or backups.'**
+  /// **'Upstride will attempt to reset local telemetry identifiers and counters and request deletion from PostHog. The request may fail, does not confirm server-side deletion, and may not cover older identifiers or backups.'**
   String get telemetryDeleteDialogBody;
 
   /// No description provided for @telemetryDeleteConfirmButton.
@@ -12343,13 +12340,13 @@ abstract class AppLocalizations {
   /// No description provided for @telemetryConsentTitle.
   ///
   /// In en, this message translates to:
-  /// **'Help improve Train Libre?'**
+  /// **'Help improve Upstride?'**
   String get telemetryConsentTitle;
 
   /// No description provided for @telemetryConsentBody.
   ///
   /// In en, this message translates to:
-  /// **'Train Libre is built independently by a single developer, without accounts and without ads. If you like, you can share pseudonymised usage statistics. They help me understand which features are used and where the app can be improved.'**
+  /// **'Upstride is built independently by a single developer, without accounts and without ads. If you like, you can share pseudonymised usage statistics. They help me understand which features are used and where the app can be improved.'**
   String get telemetryConsentBody;
 
   /// No description provided for @telemetryConsentPointAnonymous.
@@ -12361,7 +12358,7 @@ abstract class AppLocalizations {
   /// No description provided for @telemetryConsentPointNotSold.
   ///
   /// In en, this message translates to:
-  /// **'No in-app advertising: Train Libre does not show ads. Usage events are sent for app statistics; processing and hosting depend on the service configuration.'**
+  /// **'No in-app advertising: Upstride does not show ads. Usage events are sent for app statistics; processing and hosting depend on the service configuration.'**
   String get telemetryConsentPointNotSold;
 
   /// No description provided for @telemetryConsentPointRevocable.
@@ -12823,7 +12820,7 @@ abstract class AppLocalizations {
   /// No description provided for @voicePermissionBody.
   ///
   /// In en, this message translates to:
-  /// **'To dictate a meal, Train Libre needs the microphone while you hold the button, and speech recognition to turn what you said into text. Recognition runs on your device whenever it can. Nothing is recorded or kept.'**
+  /// **'To dictate a meal, Upstride needs the microphone while you hold the button, and speech recognition to turn what you said into text. Recognition runs on your device whenever it can. Nothing is recorded or kept.'**
   String get voicePermissionBody;
 
   /// No description provided for @voicePermissionContinue.
@@ -13843,7 +13840,7 @@ abstract class AppLocalizations {
   /// No description provided for @progressionPromptDescription.
   ///
   /// In en, this message translates to:
-  /// **'Train Libre found previous workout data for your training. The Progressive Engine can automatically suggest the ideal weight for your next set and adapt your progression progressively.'**
+  /// **'Upstride found previous workout data for your training. The Progressive Engine can automatically suggest the ideal weight for your next set and adapt your progression progressively.'**
   String get progressionPromptDescription;
 
   /// No description provided for @progressionPromptFeatureSmartWeights.
@@ -14197,7 +14194,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalDriverSettingDescription.
   ///
   /// In en, this message translates to:
-  /// **'Train Libre uses this goal to adapt your daily calorie and macro targets.'**
+  /// **'Upstride uses this goal to adapt your daily calorie and macro targets.'**
   String get goalDriverSettingDescription;
 
   /// No description provided for @goalPresetLoseWeight.
@@ -14377,7 +14374,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalStep4Description.
   ///
   /// In en, this message translates to:
-  /// **'A target date is purely optional. Train Libre never puts you under pressure.'**
+  /// **'A target date is purely optional. Upstride never puts you under pressure.'**
   String get goalStep4Description;
 
   /// No description provided for @goalNoDeadlineOption.
@@ -14407,7 +14404,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalStep5Description.
   ///
   /// In en, this message translates to:
-  /// **'When does or did this goal start? Train Libre automatically looks for the baseline measurement.'**
+  /// **'When does or did this goal start? Upstride automatically looks for the baseline measurement.'**
   String get goalStep5Description;
 
   /// No description provided for @goalStartDateLabel.
@@ -14455,7 +14452,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalStepBaselineDescription.
   ///
   /// In en, this message translates to:
-  /// **'When does this goal start? Train Libre uses your weight on this date as the starting baseline.'**
+  /// **'When does this goal start? Upstride uses your weight on this date as the starting baseline.'**
   String get goalStepBaselineDescription;
 
   /// No description provided for @goalStepTargetWeightQuestion.
@@ -14719,7 +14716,7 @@ abstract class AppLocalizations {
   /// No description provided for @noActiveGoalSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Train Libre works completely without preset goals.'**
+  /// **'Upstride works completely without preset goals.'**
   String get noActiveGoalSubtitle;
 
   /// No description provided for @noActiveGoalDescription.
@@ -16004,7 +16001,7 @@ abstract class AppLocalizations {
   /// No description provided for @estimatedOneRepMaxInfoDetails.
   ///
   /// In en, this message translates to:
-  /// **'Train Libre estimates one-repetition maximum (1RM) from effective set load using the Brzycki formula: 1RM = effective load × (36 / (37 − repetitions)). Sets above 12 repetitions are not used. This remains an estimate; individual technique and performance can differ from the calculation.'**
+  /// **'Upstride estimates one-repetition maximum (1RM) from effective set load using the Brzycki formula: 1RM = effective load × (36 / (37 − repetitions)). Sets above 12 repetitions are not used. This remains an estimate; individual technique and performance can differ from the calculation.'**
   String get estimatedOneRepMaxInfoDetails;
 
   /// No description provided for @setTimerStart.
@@ -17024,7 +17021,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiAssistantUpdateIntroExampleQuestion.
   ///
   /// In en, this message translates to:
-  /// **'What can the new AI chat do in Train Libre?'**
+  /// **'What can the new AI chat do in Upstride?'**
   String get aiAssistantUpdateIntroExampleQuestion;
 
   /// No description provided for @aiAssistantUpdateIntroExampleAnswer.

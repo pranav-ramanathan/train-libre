@@ -1,5 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart' as cupertino_ui;
-// Both Material implementations are still used by app dependencies.
+// Both widget implementations are still used by app dependencies.
+// ignore: deprecated_member_use
+import 'package:flutter/cupertino.dart' as legacy_cupertino;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart' as legacy;
 import 'package:flutter_test/flutter_test.dart';
@@ -43,6 +45,16 @@ void main() {
       'Schließen',
     );
     expect(cupertino_ui.CupertinoLocalizations.of(contentContext), isNotNull);
+    expect(
+      cupertino_ui.CupertinoLocalizations.of(contentContext).cancelButtonLabel,
+      'Abbrechen',
+    );
+    expect(
+      legacy_cupertino.CupertinoLocalizations.of(contentContext)
+          .cancelButtonLabel,
+      'Abbrechen',
+    );
+    expect(AppLocalizations.of(contentContext)!.calories, 'Kalorien');
     expect(tester.takeException(), isNull);
   });
 }

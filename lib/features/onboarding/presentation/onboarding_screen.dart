@@ -885,6 +885,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Future<void> _nextPage() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final l10n = AppLocalizations.of(context)!;
     if (_currentPage == _workoutImportPageIndex) {
       unawaited(
@@ -1796,7 +1797,9 @@ class _OnboardingMeasurementRulerState
               )
             else
               Text(
-                '${value.toStringAsFixed(1)} ${widget.unit}',
+                widget.controller.text.trim().isEmpty
+                    ? '— ${widget.unit}'
+                    : '${value.toStringAsFixed(1)} ${widget.unit}',
                 style: theme.textTheme.displaySmall?.copyWith(
                   color: theme.colorScheme.primary,
                   fontWeight: FontWeight.bold,

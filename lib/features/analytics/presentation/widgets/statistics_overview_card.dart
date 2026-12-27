@@ -6,7 +6,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../data/database_helper.dart';
 import '../../../../generated/app_localizations.dart';
 import '../../../../services/unit_service.dart';
-import '../../../../widgets/common/value_summary_card.dart';
+import '../../../../widgets/common/summary_card.dart';
 import '../../../../util/design_constants.dart';
 import '../../../statistics/data/macro_analytics_data_adapter.dart';
 import '../../../statistics/domain/body_nutrition_analytics_engine.dart';
@@ -84,65 +84,18 @@ class _StatisticsOverviewCardState extends State<StatisticsOverviewCard>
     return FutureBuilder<_Overview>(
       future: _future,
       builder: (context, snapshot) {
-        if (snapshot.hasError) return const SizedBox.shrink();
-        final data = snapshot.data;
-        Widget row(Widget left, Widget right) => IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: left),
-              const SizedBox(width: DesignConstants.spacingS),
-              Expanded(child: right),
-            ],
-          ),
-        );
-        if (data == null) {
-          return Skeletonizer(
-            enabled: true,
-            child: Column(
-              children: [
-                row(
-                  ValueSummaryCard(
-                    label: l10n.statisticsOverviewTotalWorkouts,
-                    value: '42',
-                    subtitle: l10n.statisticsOverview30Days,
-                  ),
-                  ValueSummaryCard(
-                    label: l10n.statisticsOverviewWorkouts30d,
-                    value: '12',
-                    subtitle: l10n.statisticsOverview30Days,
-                  ),
-                ),
-                const SizedBox(height: DesignConstants.spacingS),
-                row(
-                  ValueSummaryCard(
-                    label: l10n.statisticsOverviewVolume,
-                    value: '12.4 t',
-                    subtitle: '240 ${l10n.statisticsOverviewSets} · 14.5 h',
-                  ),
-                  ValueSummaryCard(
-                    label: l10n.statisticsOverviewWeightChange,
-                    value: '-1.2 kg',
-                    subtitle: l10n.statisticsOverview30Days,
-                  ),
-                ),
-                const SizedBox(height: DesignConstants.spacingS),
-                row(
-                  ValueSummaryCard(
-                    label: l10n.statisticsOverviewCalories,
-                    value: '2,400 kcal',
-                    subtitle: l10n.statisticsOverview30Days,
-                  ),
-                  ValueSummaryCard(
-                    label: l10n.statisticsOverviewProtein,
-                    value: '170 g',
-                    subtitle: l10n.statisticsOverview30Days,
-                  ),
-                ),
-              ],
-            ),
+        if (snapshot.hasError) {
+          return TextButton(
+            onPressed: () => setState(() => _future = _load()),
+            child: Text(l10n.retry),
           );
         }
+        final data = snapshot.data;
+        final theme = Theme.of(context);
+        final muted = theme.colorScheme.onSurfaceVariant;
+        final workouts = data?.workouts;
+        final nutrition = data?.nutrition;
+        final hasMeals = (nutrition?.trackedDays ?? 0) > 0;
         final locale = Localizations.localeOf(context).toString();
         String weight(double value, {int digits = 0}) {
           final display = units.convertDisplayValue(
@@ -165,64 +118,151 @@ class _StatisticsOverviewCardState extends State<StatisticsOverviewCard>
           return '$formatted ${units.suffixFor(UnitDimension.weight)}';
         }
 
-        final delta = data.weightChange;
-        return Column(
-          children: [
-            row(
-              ValueSummaryCard(
-                label: l10n.statisticsOverviewTotalWorkouts,
-                value: number.format(data.workouts.workouts),
-                subtitle: data.workouts.firstWorkout == null
-                    ? null
-                    : l10n.statisticsOverviewSince(
-                        DateFormat.yMMMd(locale)
-                            .format(data.workouts.firstWorkout!),
+        final delta = data?.weightChange;
+        final hours = NumberFormat.decimalPatternDigits(
+          locale: locale,
+          decimalDigits: 1,
+        ).format((workouts?.seconds ?? 0) / 3600);
+        final first = workouts?.firstWorkout;
+
+        Widget metric(String label, String value) => Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: theme.textTheme.bodySmall?.copyWith(color: muted),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                value,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontFamily: 'Geist Mono',
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.4,
+                ),
+              ),
+            ],
+          ),
+        );
+        const gap = SizedBox(width: DesignConstants.spacingM);
+        return SummaryCard(
+          margin: EdgeInsets.zero,
+          padding: const EdgeInsets.all(20),
+          child: Skeletonizer(
+            enabled: data == null,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Image.asset(
+                      'assets/upstride/chart.png',
+                      filterQuality: FilterQuality.none,
+                      width: 48,
+                      height: 48,
+                      excludeFromSemantics: true,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.statisticsOverviewTitle,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: muted,
+                            ),
+                          ),
+                          Text(
+                            l10n.statisticsOverview30Days,
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              fontFamily: 'Headline Serif',
+                              fontWeight: FontWeight.w500,
+                              fontSize: 28,
+                              letterSpacing: -0.7,
+                              height: 1.12,
+                            ),
+                          ),
+                        ],
                       ),
-              ),
-              ValueSummaryCard(
-                label: l10n.statisticsOverviewWorkouts30d,
-                value: number.format(data.workouts.recentWorkouts),
-                subtitle: l10n.statisticsOverview30Days,
-              ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    metric(
+                      l10n.statisticsOverviewWorkouts,
+                      number.format(workouts?.recentWorkouts ?? 0),
+                    ),
+                    gap,
+                    metric(
+                      l10n.statisticsOverviewWeightChange,
+                      delta == null
+                          ? '—'
+                          : StatisticsPresentationFormatter.formatLocalizedWeightChange(
+                              delta,
+                              units,
+                              locale: locale,
+                            ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: DesignConstants.spacingM),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    metric(
+                      l10n.statisticsOverviewCalories,
+                      hasMeals
+                          ? '${number.format(nutrition!.avgCalories)} kcal'
+                          : '—',
+                    ),
+                    gap,
+                    metric(
+                      l10n.statisticsOverviewProtein,
+                      hasMeals
+                          ? '${number.format(nutrition!.avgProtein.round())} g'
+                          : '—',
+                    ),
+                  ],
+                ),
+                const Divider(height: 32),
+                Text(
+                  first == null
+                      ? l10n.statisticsOverviewAllTime
+                      : l10n.statisticsOverviewSince(
+                          DateFormat.yMMMd(locale).format(first),
+                        ),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: DesignConstants.spacingS),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    metric(
+                      l10n.statisticsOverviewTotalWorkouts,
+                      number.format(workouts?.workouts ?? 0),
+                    ),
+                    gap,
+                    metric(
+                      l10n.statisticsOverviewVolume,
+                      weight(workouts?.volume ?? 0),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: DesignConstants.spacingS),
+                Text(
+                  '${number.format(workouts?.sets ?? 0)} ${l10n.statisticsOverviewSets} · $hours h',
+                  style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                ),
+              ],
             ),
-            const SizedBox(height: DesignConstants.spacingS),
-            row(
-              ValueSummaryCard(
-                label: l10n.statisticsOverviewVolume,
-                value: weight(data.workouts.volume),
-                subtitle:
-                    '${number.format(data.workouts.sets)} ${l10n.statisticsOverviewSets} · ${NumberFormat.decimalPatternDigits(locale: Localizations.localeOf(context).toString(), decimalDigits: 1).format(data.workouts.seconds / 3600)} h',
-              ),
-              ValueSummaryCard(
-                label: l10n.statisticsOverviewWeightChange,
-                value: delta == null
-                    ? '—'
-                    : StatisticsPresentationFormatter.formatLocalizedWeightChange(
-                        delta,
-                        units,
-                        locale: locale,
-                      ),
-                subtitle: l10n.statisticsOverview30Days,
-              ),
-            ),
-            const SizedBox(height: DesignConstants.spacingS),
-            row(
-              ValueSummaryCard(
-                label: l10n.statisticsOverviewCalories,
-                value: data.nutrition.trackedDays == 0
-                    ? '—'
-                    : '${number.format(data.nutrition.avgCalories)} kcal',
-                subtitle: l10n.statisticsOverview30Days,
-              ),
-              ValueSummaryCard(
-                label: l10n.statisticsOverviewProtein,
-                value: data.nutrition.trackedDays == 0
-                    ? '—'
-                    : '${number.format(data.nutrition.avgProtein.round())} g',
-                subtitle: l10n.statisticsOverview30Days,
-              ),
-            ),
-          ],
+          ),
         );
       },
     );

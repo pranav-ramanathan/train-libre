@@ -127,8 +127,7 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 50));
 
-        // TabBar and ProgressiveBlur live inside GlobalAppBar so scrolled tab
-        // content fades beneath the full app bar header.
+        // Keep the tabs in the opaque header without blurring scrolled content.
         expect(
           find.descendant(
             of: find.byType(GlobalAppBar),
@@ -141,7 +140,7 @@ void main() {
             of: find.byType(GlobalAppBar),
             matching: find.byType(ProgressiveBlur),
           ),
-          findsOneWidget,
+          findsNothing,
         );
 
         final tabLabels = brightness == Brightness.dark

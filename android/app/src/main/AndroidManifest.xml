@@ -42,7 +42,7 @@
 
     <!-- Change here: added android:enableOnBackInvokedCallback="true". -->
     <application
-        android:label="Train Libre"
+        android:label="Upstride"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:enableOnBackInvokedCallback="true">
@@ -130,7 +130,7 @@
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
-            android:label="Train Libre"
+            android:label="Upstride"
             android:roundIcon="@mipmap/ic_launcher_round"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -143,7 +143,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_blue"
-            android:label="Train Libre"
+            android:label="Upstride"
             android:roundIcon="@mipmap/ic_launcher_blue_round"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -156,7 +156,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_teal"
-            android:label="Train Libre"
+            android:label="Upstride"
             android:roundIcon="@mipmap/ic_launcher_teal_round"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -169,7 +169,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_purple"
-            android:label="Train Libre"
+            android:label="Upstride"
             android:roundIcon="@mipmap/ic_launcher_purple_round"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -182,7 +182,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_orange"
-            android:label="Train Libre"
+            android:label="Upstride"
             android:roundIcon="@mipmap/ic_launcher_orange_round"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -195,7 +195,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_rose"
-            android:label="Train Libre"
+            android:label="Upstride"
             android:roundIcon="@mipmap/ic_launcher_rose_round"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -208,7 +208,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_white"
-            android:label="Train Libre"
+            android:label="Upstride"
             android:roundIcon="@mipmap/ic_launcher_white_round"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -221,7 +221,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_red"
-            android:label="Train Libre"
+            android:label="Upstride"
             android:roundIcon="@mipmap/ic_launcher_red_round"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -234,7 +234,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_gold"
-            android:label="Train Libre"
+            android:label="Upstride"
             android:roundIcon="@mipmap/ic_launcher_gold_round"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -247,7 +247,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_gray"
-            android:label="Train Libre"
+            android:label="Upstride"
             android:roundIcon="@mipmap/ic_launcher_gray_round"
             android:targetActivity=".MainActivity">
             <intent-filter>

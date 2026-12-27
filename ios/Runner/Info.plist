@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Train Libre</string>
+	<string>Upstride</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Train Libre</string>
+	<string>Upstride</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -56,17 +56,17 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Train Libre uses the camera for barcode scanning, AI meal analysis, and images you choose to send in AI chat.</string>
+	<string>Upstride uses the camera for barcode scanning, AI meal analysis, and images you choose to send in AI chat.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Train Libre reads steps, sleep, heart rate, resting heart rate, heart rate variability, body measurements, and nutrition entries from Apple Health when their imports are enabled. It also reads records it previously wrote so edits can safely replace them.</string>
+	<string>Upstride reads steps, sleep, heart rate, resting heart rate, heart rate variability, body measurements, and nutrition entries from Apple Health when their imports are enabled. It also reads records it previously wrote so edits can safely replace them.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Train Libre writes measurements, nutrition, hydration, and workouts to Apple Health when you enable export.</string>
+	<string>Upstride writes measurements, nutrition, hydration, and workouts to Apple Health when you enable export.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Train Libre uses the microphone only while you record a meal or assistant dictation.</string>
+	<string>Upstride uses the microphone only while you record a meal or assistant dictation.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Train Libre uses photo library access for AI meal analysis, profile images, and images you choose to send in AI chat.</string>
+	<string>Upstride uses photo library access for AI meal analysis, profile images, and images you choose to send in AI chat.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Train Libre converts your spoken meal or assistant message into text. On-device recognition is used whenever your device supports it.</string>
+	<string>Upstride converts your spoken meal or assistant message into text. On-device recognition is used whenever your device supports it.</string>
 	<key>UIApplicationShortcutItems</key>
 	<array>
 		<dict>
@@ -138,7 +138,7 @@
 			<key>NSUbiquitousContainerIsDocumentScopePublic</key>
 			<true/>
 			<key>NSUbiquitousContainerName</key>
-			<string>Train Libre</string>
+			<string>Upstride</string>
 			<key>NSUbiquitousContainerSupportedFolderLevels</key>
 			<string>Any</string>
 		</dict>

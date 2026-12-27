@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../generated/app_localizations.dart';
 import '../../../widgets/common/summary_card.dart';
@@ -73,9 +72,10 @@ class _AboutScreenState extends State<AboutScreen> {
                       child: Center(
                         child: Column(
                           children: [
-                            SvgPicture.asset(
-                              'assets/icon/train-libre_icon_dark_green_no_bg.svg',
+                            Image.asset(
+                              'assets/upstride/shoe.png',
                               height: 100,
+                              filterQuality: FilterQuality.none,
                             ),
                             const SizedBox(height: DesignConstants.spacingL),
                             Text(
@@ -123,7 +123,7 @@ class _AboutScreenState extends State<AboutScreen> {
                         AppLinkRow(
                           title: l10n.github_repository,
                           onTap: () => _launchURL(
-                            'https://github.com/rfivesix/train-libre',
+                            'https://github.com/pranav-ramanathan/train-libre/tree/personal/fitness',
                           ),
                         ),
                       ],

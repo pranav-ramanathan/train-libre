@@ -977,6 +977,24 @@ class _AppIconPreviewBadge extends StatelessWidget {
     );
     final radius = BorderRadius.circular(size * 0.25);
 
+    if (variant == AppIconVariant.defaultLime) {
+      return ClipRRect(
+        borderRadius: radius,
+        child: ColoredBox(
+          color: const Color(0xFFE0EFFF),
+          child: SizedBox.square(
+            dimension: size,
+            child: Padding(
+              padding: EdgeInsets.all(size * 0.09),
+              child: Image.asset(
+                'assets/upstride/shoe.png',
+                filterQuality: FilterQuality.none,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Container(
       width: size,
       height: size,

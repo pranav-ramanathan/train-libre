@@ -33,11 +33,9 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../services/telemetry/telemetry_service.dart';
 import '../../onboarding/data/telemetry_consent_prompt.dart';
-import '../../diary/presentation/widgets/ai_neural_cloud_orb_widget.dart';
 
 import 'package:intl/intl.dart';
 
-import '../../diary/presentation/ai_meal_review_reveal_route.dart';
 import '../../../widgets/common/operation_progress_widget.dart';
 
 /// A splash screen responsible for app-wide initialization.
@@ -62,16 +60,12 @@ class AppInitializerScreen extends StatefulWidget {
 
 class _AppInitializerScreenState extends State<AppInitializerScreen> {
   late final AiGlobalCloudVisibilityLease _cloudVisibilityLease;
-  bool _cloudVisibilityLeaseTransferredToReveal = false;
   // UI state displayed while initialization is running.
   String _currentTask = '';
   String _currentDetail = '';
   double _progress = 0.0;
   bool _canSkipRemoteCatalog = false;
   bool _skipRemoteCatalogRequested = false;
-  final _startupOrbKey = GlobalKey();
-  bool _isContractingForExit = false;
-  bool _isCloudHiddenForVaporExit = false;
   bool _isDownloading = false;
   bool _catalogDownloadInProgress = false;
   bool _startupFailed = false;
@@ -108,9 +102,7 @@ class _AppInitializerScreenState extends State<AppInitializerScreen> {
 
   @override
   void dispose() {
-    if (!_cloudVisibilityLeaseTransferredToReveal) {
-      _cloudVisibilityLease.dispose();
-    }
+    _cloudVisibilityLease.dispose();
     super.dispose();
   }
 
@@ -231,50 +223,16 @@ class _AppInitializerScreenState extends State<AppInitializerScreen> {
 
     if (!mounted) return;
 
-    // Like the AI meal flow, the living cloud first contracts into the calm
-    // circle that is the source shape for the vapor reveal.
-    setState(() {
-      _progress = 1.0;
-      _isContractingForExit = true;
-    });
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    if (!reduceMotion) {
-      await Future<void>.delayed(const Duration(milliseconds: 620));
-    }
-    if (!mounted) return;
-
-    // The route below is transparent while its vapor starts. Hide the source
-    // cloud before the next frame so its contracted core cannot show through
-    // behind the first dispersing puffs.
-    final orb = _startupOrbKey.currentContext?.findRenderObject();
-    final center = orb is RenderBox && orb.hasSize
-        ? orb.localToGlobal(orb.size.center(Offset.zero))
-        : null;
-    setState(() => _isCloudHiddenForVaporExit = true);
-
-    final targetScreen = hasSeenOnboarding
-        ? const MainScreen()
-        : const OnboardingScreen();
-    _cloudVisibilityLeaseTransferredToReveal = true;
-    // Use the exact, proven reveal route from the AI meal scan instead of a
-    // second startup-specific implementation of the vapor transition.
     Navigator.of(context).pushReplacement(
-      AiMealReviewRevealRoute<void>(
-        originCenter: center,
-        vaporCoreRadius: 172 * 62 / 280,
-        duration: reduceMotion
+      PageRouteBuilder<void>(
+        transitionDuration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
-            : const Duration(milliseconds: 760),
-        onEnterComplete: _cloudVisibilityLease.dispose,
-        builder: (_) => targetScreen,
+            : const Duration(milliseconds: 150),
+        pageBuilder: (_, animation, secondaryAnimation) =>
+            hasSeenOnboarding ? const MainScreen() : const OnboardingScreen(),
+        transitionsBuilder: (_, animation, secondaryAnimation, child) =>
+            FadeTransition(opacity: animation, child: child),
       ),
-    );
-    // The route callback is the primary release path. Keep an idempotent
-    // fallback so an interrupted or platform-specific route transition cannot
-    // leave the app-wide cloud suppressed for the rest of the session.
-    Future<void>.delayed(
-      const Duration(seconds: 2),
-      _cloudVisibilityLease.dispose,
     );
   }
 
@@ -730,7 +688,11 @@ class _AppInitializerScreenState extends State<AppInitializerScreen> {
                     Semantics(
                       label: l10n.appInitStarting,
                       value: '$percentage%',
-                      child: _buildStartupCloud(theme),
+                      child: Image.asset(
+                        'assets/upstride/shoe.png',
+                        height: 96,
+                        filterQuality: FilterQuality.none,
+                      ),
                     ),
                     const SizedBox(height: 28),
 
@@ -757,35 +719,6 @@ class _AppInitializerScreenState extends State<AppInitializerScreen> {
         ),
       ),
     );
-  }
-
-  Widget _buildStartupCloud(ThemeData theme) {
-    if (_isCloudHiddenForVaporExit) {
-      return const SizedBox(width: 172, height: 172);
-    }
-
-    final cloud = RepaintBoundary(
-      key: _startupOrbKey,
-      child: AiNeuralCloudOrbWidget(
-        size: 172,
-        // Stage 1 is already the living, uncoloured cloud. The startup
-        // percentage only charges its colour; it contracts only for the
-        // intentional vapor exit.
-        morph: _isContractingForExit ? 0 : 1,
-        // Fade the charged colour back to the same base tone as the vapor
-        // during the contraction, so circle and first vapor frame meet.
-        tint: _isContractingForExit ? 0 : _progress,
-        // This is a small, isolated vector paint. The slow flow keeps the
-        // intended alive-at-rest feel, while the disabled ambient glow avoids
-        // an expensive fullscreen-style blur.
-        animate: true,
-        flowSpeed: 0.35,
-        showAmbientGlow: false,
-        showDetachedSatellite: false,
-        accentColor: theme.colorScheme.primary,
-      ),
-    );
-    return cloud;
   }
 }
 

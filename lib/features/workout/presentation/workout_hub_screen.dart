@@ -3,6 +3,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 
@@ -445,7 +446,7 @@ class _WorkoutHubScreenState extends State<WorkoutHubScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final double appBarHeight = MediaQuery.of(context).padding.top;
+    final double appBarHeight = MediaQuery.paddingOf(context).top;
     final visibleRoutines = _routines
         .where((r) => !_dismissedRoutineIds.contains(r.id))
         .toList(growable: false);
@@ -470,8 +471,6 @@ class _WorkoutHubScreenState extends State<WorkoutHubScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 1. Trainingsplan (Hero)
-                  AppSectionHeader(title: ManualPlanText(context).get('plan')),
                   FutureBuilder(
                     future: _manualPlanFuture,
                     builder: (context, snapshot) {
@@ -503,14 +502,29 @@ class _WorkoutHubScreenState extends State<WorkoutHubScreen> {
                         }
                       }
 
+                      if (snapshot.hasError) {
+                        return TextButton(
+                          onPressed: () => setState(
+                            () => _manualPlanFuture = _loadManualPlanSummary(),
+                          ),
+                          child: Text(l10n.retry),
+                        );
+                      }
                       if (plan == null) {
                         Widget buildCard({VoidCallback? onTap}) =>
                             WorkoutPlanHeroCard(
-                              eyebrow: text.get('plan'),
+                              eyebrow: DateFormat.MMMMEEEEd(locale)
+                                  .format(DateTime.now()),
                               title: text.get('noPlan'),
-                              subtitle: text.get('hubNoPlanDescription'),
+                              subtitle: text.get('noPlanDescription'),
+                              actionLabel: text.get('plans'),
+                              onAction: onTap,
                               onTap: onTap,
                             );
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return Skeletonizer(child: buildCard());
+                        }
                         return MorphSourceScope(
                           builder: (context, setHidden) => Builder(
                             builder: (cardContext) => buildCard(
@@ -599,21 +613,18 @@ class _WorkoutHubScreenState extends State<WorkoutHubScreen> {
                   ),
                   const SizedBox(height: DesignConstants.spacingXL),
 
-                  // 2. Recovery (Muscle Readiness)
-                  AppSectionHeader(title: l10n.sectionRecovery),
-                  _buildRecoveryCard(context, l10n),
-                  const SizedBox(height: DesignConstants.spacingXL),
-
-                  // 3. Schnellstart (2x2 Grid)
                   AppSectionHeader(title: l10n.workoutSectionStart),
                   _buildQuickStartRow(context, l10n),
+                  const SizedBox(height: DesignConstants.spacingXL),
+
+                  AppSectionHeader(title: l10n.sectionRecovery),
+                  _buildRecoveryCard(context, l10n),
                   const SizedBox(height: DesignConstants.spacingXL),
                 ],
               ),
             ),
           ),
 
-          // 4. Ordner & Routinen (Vertikale Liste mit Drag & Drop)
           SliverPadding(
             padding: const EdgeInsets.symmetric(
               horizontal: DesignConstants.cardPaddingInternal,
@@ -659,9 +670,8 @@ class _WorkoutHubScreenState extends State<WorkoutHubScreen> {
                               borderRadius: BorderRadius.circular(
                                 DesignConstants.borderRadiusL,
                               ),
-                              shadowColor: Theme.of(
-                                context,
-                              ).shadowColor.withValues(alpha: 0.35),
+                              shadowColor: Theme.of(context).shadowColor
+                                  .withValues(alpha: 0.35),
                               child: child,
                             ),
                           );
@@ -746,7 +756,6 @@ class _WorkoutHubScreenState extends State<WorkoutHubScreen> {
                   ),
           ),
 
-          // 5. Übungskatalog (Dezent am Ende unterhalb der Routinenliste)
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
               DesignConstants.cardPaddingInternal,
@@ -846,11 +855,9 @@ class _WorkoutHubScreenState extends State<WorkoutHubScreen> {
           Flexible(
             child: Text(
               label,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleSmall
+                  ?.copyWith(fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
             ),
           ),
         ],
@@ -931,9 +938,7 @@ class _WorkoutHubScreenState extends State<WorkoutHubScreen> {
                   ),
                 );
                 if (mounted) {
-                  setState(
-                    () => _manualPlanFuture = _loadManualPlanSummary(),
-                  );
+                  setState(() => _manualPlanFuture = _loadManualPlanSummary());
                 }
               },
             ),

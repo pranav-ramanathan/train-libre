@@ -46,7 +46,7 @@ void main() {
 
       for (final key in permissionKeys) {
         expect(plist, contains('<key>$key</key>'));
-        expect(englishStrings, contains('"$key" = "Train Libre '));
+        expect(englishStrings, contains('"$key" = "Upstride '));
       }
 
       for (final key in removedSensitiveKeys) {
@@ -63,7 +63,7 @@ void main() {
           .readAsString();
 
       for (final key in permissionKeys) {
-        expect(germanStrings, contains('"$key" = "Train Libre '));
+        expect(germanStrings, contains('"$key" = "Upstride '));
       }
 
       for (final key in removedSensitiveKeys) {

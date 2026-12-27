@@ -1,8 +1,8 @@
 name: train_libre
-description: "Train Libre is a modern, privacy-first fitness and nutrition
+description: "Upstride is a modern, privacy-first fitness and nutrition
   tracking app. Offline-first, no cloud dependency, built with Flutter."
 publish_to: "none"
-version: 1.8.0+1008014
+version: 1.8.1+1008015
 environment:
   sdk: ">=3.14.0 <4.0.0"
   flutter: ">=3.50.0"
@@ -103,7 +103,7 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true # Generate the icon for Android
   ios: true # Generate the icon for iOS
-  image_path: "assets/icon/train-libre_icon_dark_bg.png" # Path to the main icon
+  image_path: "assets/icon/upstride.png" # Path to the main icon
 
 flutter:
   # DOC: This flag is required. It tells Flutter to generate the
@@ -112,6 +112,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/upstride/
     - assets/images/curated_author_rfivesix.png
     - assets/icon/train-libre_icon_dark_green_no_bg.svg
     - assets/db/catalog_manifest.json
@@ -126,6 +127,22 @@ flutter:
     - documentation/developer/
 
   fonts:
+    - family: Headline Serif
+      fonts:
+        - asset: assets/fonts/headline-serif.ttf
+    - family: Geist Mono
+      fonts:
+        - asset: assets/fonts/geist-mono.ttf
+    - family: Open Runde
+      fonts:
+        - asset: assets/fonts/open-runde-400.ttf
+          weight: 400
+        - asset: assets/fonts/open-runde-500.ttf
+          weight: 500
+        - asset: assets/fonts/open-runde-600.ttf
+          weight: 600
+        - asset: assets/fonts/open-runde-700.ttf
+          weight: 700
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter-Regular.ttf

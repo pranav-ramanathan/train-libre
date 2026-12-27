@@ -441,10 +441,13 @@ void main() {
       find.byType(AppCardContainer),
     );
     expect(cards, hasLength(6));
-    expect(
-      cards.every((card) => card.backgroundColor == const Color(0xff2c2c2e)),
-      isTrue,
-    );
+    for (final card in cards) {
+      expect(
+        card.backgroundColor,
+        DesignConstants.summaryCardSecondaryDarkMode,
+      );
+      expect(card.backgroundColor, isNot(DesignConstants.summaryCardDarkMode));
+    }
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 1));
 

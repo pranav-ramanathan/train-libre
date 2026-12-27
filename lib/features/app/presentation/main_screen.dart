@@ -1,5 +1,4 @@
 import '../../diary/presentation/wellbeing_entry_sheet.dart';
-import '../../../util/glass_preferences.dart';
 
 import 'dart:async';
 import 'dart:io';
@@ -61,7 +60,6 @@ import '../../../widgets/common/global_app_bar.dart';
 import '../../../widgets/common/keep_alive_page.dart';
 
 import 'package:provider/provider.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../../navigation/app_route_observer.dart';
 import '../../../services/app_tour_service.dart';
@@ -1507,7 +1505,6 @@ class _MainScreenState extends State<MainScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     final l10n = AppLocalizations.of(context)!;
     final appTourSteps = _buildAppTourSteps(l10n);
@@ -1574,29 +1571,15 @@ class _MainScreenState extends State<MainScreen>
             ),
           ),
         ),
-        // Keep the edge fade below most of the frosted bar. A tall scrim
-        // darkens the backdrop before the shader can refract its colours.
-        Positioned(
-          bottom: 0,
-          left: 0,
-          right: 0,
-          height: GlassPreferences.platformSupportsFrost
-              ? DesignConstants.bottomNavigationBarHeight * 0.6
-              : DesignConstants.bottomVignetteHeight,
-          child: IgnorePointer(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: DesignConstants.bottomVignetteGradient(isDark),
-              ),
-            ),
-          ),
-        ),
         // Laufendes Workout Overlay. Hidden for the length of a morph — the
         // transition renders its own copy of this very widget and moves it, so
         // the original must not sit motionless underneath.
         if (isWorkoutRunning)
           Positioned(
-            bottom: DesignConstants.workoutOverlayBottomInset,
+            bottom:
+                DesignConstants.bottomNavigationBarHeight +
+                MediaQuery.paddingOf(context).bottom +
+                8,
             left: DesignConstants.floatingBarHorizontalInset,
             right: DesignConstants.floatingBarHorizontalInset,
             child: ValueListenableBuilder<bool>(
@@ -1608,167 +1591,65 @@ class _MainScreenState extends State<MainScreen>
                     ),
             ),
           ),
-        // Bottom Nav Bar & FAB
         Positioned(
-          bottom: 8,
-          left: 16,
-          right: 16,
+          bottom: 0,
+          left: 0,
+          right: 0,
           child: RepaintBoundary(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final double horizontalPadding = 0.0;
-                final double verticalPadding = 8.0;
-                final double spacing = 8.0;
-                final double extraButtonSize = DesignConstants.fabSize;
-                final double maxTabW =
-                    constraints.maxWidth -
-                    (horizontalPadding * 2) -
-                    (extraButtonSize + spacing);
-
-                return Stack(
-                  children: [
-                    // Shadow layers underneath the glass tabs & FAB to provide physical depth matching standard style
-                    IgnorePointer(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: horizontalPadding,
-                          vertical: verticalPadding,
-                        ),
-                        child: Row(
-                          children: [
-                            ClipPath(
-                              clipper: ShadowOuterClipper(
-                                borderRadius:
-                                    DesignConstants.bottomNavigationBarHeight /
-                                    2,
-                              ),
-                              child: Container(
-                                width: maxTabW,
-                                height:
-                                    DesignConstants.bottomNavigationBarHeight, // Match barHeight
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(
-                                    DesignConstants.bottomNavigationBarHeight /
-                                        2,
-                                  ),
-                                  boxShadow: DesignConstants.glassShadow(
-                                    isDark,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: spacing),
-                            ClipPath(
-                              clipper: ShadowOuterClipper(
-                                borderRadius: DesignConstants.fabSize / 2,
-                                isOval: true,
-                              ),
-                              child: Container(
-                                width: extraButtonSize,
-                                height:
-                                    DesignConstants.fabSize, // Match barHeight
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(
-                                    DesignConstants.fabSize / 2,
-                                  ),
-                                  boxShadow: DesignConstants.glassShadow(
-                                    isDark,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Material(
-                      type: MaterialType.transparency,
-                      child: DefaultTextStyle(
-                        style: DesignConstants.floatingBarLabelStyle,
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: horizontalPadding,
-                            vertical: verticalPadding,
+            child: Material(
+              color: theme.scaffoldBackgroundColor,
+              shape: Border(
+                top: BorderSide(color: theme.colorScheme.outlineVariant),
+              ),
+              child: SafeArea(
+                top: false,
+                child: SizedBox(
+                  height: DesignConstants.bottomNavigationBarHeight,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 5, 12, 5),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: MainNavigationBar(
+                            key: _tourNavigationBarKey,
+                            selectedIndex: _currentIndex,
+                            onTabSelected: _onNavigationTapped,
+                            diaryKey: _tourDiaryTabKey,
+                            workoutKey: _tourWorkoutTabKey,
+                            statisticsKey: _tourStatisticsTabKey,
+                            nutritionKey: _tourNutritionTabKey,
                           ),
-                          child: GlassAdaptiveScope(
-                            maxQuality: DesignConstants.defaultGlassQuality,
-                            minQuality: DesignConstants.minGlassQuality,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: SizedBox(
-                                    key: _tourNavigationBarKey,
-                                    width: maxTabW,
-                                    height: DesignConstants
-                                        .bottomNavigationBarHeight,
-                                    child: MainNavigationBar(
-                                      selectedIndex: _currentIndex,
-                                      onTabSelected: _onNavigationTapped,
-                                      diaryKey: _tourDiaryTabKey,
-                                      workoutKey: _tourWorkoutTabKey,
-                                      statisticsKey: _tourStatisticsTabKey,
-                                      nutritionKey: _tourNutritionTabKey,
-                                    ),
-                                  ),
+                        ),
+                        const SizedBox(width: 8),
+                        AnimatedBuilder(
+                          animation: _menuController,
+                          builder: (_, child) => _menuController.value > 0
+                              ? const SizedBox.square(dimension: 46)
+                              : child!,
+                          child: Material(
+                            color: theme.colorScheme.primary,
+                            borderRadius: BorderRadius.circular(14),
+                            child: InkWell(
+                              onTap: _toggleAddMenu,
+                              borderRadius: BorderRadius.circular(14),
+                              child: SizedBox.square(
+                                dimension: 46,
+                                child: Icon(
+                                  LucideIcons.plus,
+                                  key: _tourFabKey,
+                                  semanticLabel: l10n.addMenuTitle,
+                                  color: theme.colorScheme.onPrimary,
+                                  size: 26,
                                 ),
-                                SizedBox(width: spacing),
-                                AnimatedBuilder(
-                                  animation: _menuController,
-                                  builder: (context, child) {
-                                    if (_menuController.value > 0.0) {
-                                      return SizedBox(
-                                        width: extraButtonSize,
-                                        height: DesignConstants.fabSize,
-                                      );
-                                    }
-                                    return child!;
-                                  },
-                                  child: AdaptiveGlass(
-                                    shape: const LiquidOval(),
-                                    settings: GlassPreferences.of(context)
-                                        .apply(
-                                          DesignConstants.liquidGlassSettings(
-                                            isDark,
-                                          ),
-                                          premium: true,
-                                        ),
-                                    quality:
-                                        DesignConstants.defaultGlassQuality,
-                                    useOwnLayer: true,
-                                    isInteractive: true, //false, // Force blur in minimal quality
-                                    child: Material(
-                                      color: Colors.transparent,
-                                      child: InkWell(
-                                        customBorder: const CircleBorder(),
-                                        onTap: _toggleAddMenu,
-                                        child: SizedBox(
-                                          width: extraButtonSize,
-                                          height: DesignConstants.fabSize,
-                                          child: Center(
-                                            child: Icon(
-                                              LucideIcons.plus,
-                                              key: _tourFabKey,
-                                              semanticLabel: l10n.addMenuTitle,
-                                              color: isDark
-                                                  ? Colors.white
-                                                  : Colors.black,
-                                              size: 28,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
-                );
-              },
+                  ),
+                ),
+              ),
             ),
           ),
         ),

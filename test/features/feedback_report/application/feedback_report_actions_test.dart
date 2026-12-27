@@ -5,25 +5,25 @@ void main() {
   group('FeedbackReportActions.buildFeedbackEmailUri', () {
     test('builds mailto URI with expected recipient, subject, and body', () {
       final uri = FeedbackReportActions.buildFeedbackEmailUri(
-        reportText: 'Train Libre Feedback Report\n- item: value',
-        subject: 'Train Libre feedback report',
+        reportText: 'Upstride Feedback Report\n- item: value',
+        subject: 'Upstride feedback report',
         userNote: 'Please check recommendation drift & apply state.',
       );
 
       expect(uri.scheme, 'mailto');
       expect(uri.path, 'feedback@schotte.me');
-      expect(uri.queryParameters['subject'], 'Train Libre feedback report');
+      expect(uri.queryParameters['subject'], 'Upstride feedback report');
 
       final body = uri.queryParameters['body'];
       expect(body, isNotNull);
-      expect(body!, contains('Train Libre feedback report'));
+      expect(body!, contains('Upstride feedback report'));
       expect(body, contains('User note:'));
       expect(
         body,
         contains('Please check recommendation drift & apply state.'),
       );
       expect(body, contains('Report:'));
-      expect(body, contains('Train Libre Feedback Report'));
+      expect(body, contains('Upstride Feedback Report'));
     });
 
     test('omits user-note block when no note is provided', () {

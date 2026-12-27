@@ -85,7 +85,7 @@ void main() {
 
       // Underage error must be displayed
       expect(
-        find.text('You must be at least 16 years old to use Train Libre.'),
+        find.text('You must be at least 16 years old to use Upstride.'),
         findsOneWidget,
       );
 
@@ -102,7 +102,7 @@ void main() {
 
       // Underage error is cleared
       expect(
-        find.text('You must be at least 16 years old to use Train Libre.'),
+        find.text('You must be at least 16 years old to use Upstride.'),
         findsNothing,
       );
 

@@ -92,7 +92,7 @@ class FeedbackReportActions {
   }) {
     final trimmedNote = userNote?.trim() ?? '';
     final bodyBuffer = StringBuffer()
-      ..writeln('Train Libre feedback report')
+      ..writeln('Upstride feedback report')
       ..writeln();
 
     if (trimmedNote.isNotEmpty) {

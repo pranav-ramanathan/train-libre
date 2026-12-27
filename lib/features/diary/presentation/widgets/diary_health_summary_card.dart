@@ -38,10 +38,7 @@ class DiaryHealthSummaryCard extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(DesignConstants.borderRadiusL),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: DesignConstants.spacingM,
-                vertical: DesignConstants.spacingM,
-              ),
+              padding: const EdgeInsets.all(DesignConstants.spacingM),
               child: Row(
                 children: [
                   Expanded(
@@ -52,10 +49,8 @@ class DiaryHealthSummaryCard extends StatelessWidget {
                         Text(
                           title,
                           style: theme.textTheme.titleMedium?.copyWith(
-                            color: theme.brightness == Brightness.dark
-                                ? Colors.white
-                                : Colors.black,
-                            fontWeight: FontWeight.bold,
+                            color: theme.colorScheme.onSurface,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: DesignConstants.spacingXS),
@@ -66,7 +61,7 @@ class DiaryHealthSummaryCard extends StatelessWidget {
                               ? null
                               : TextOverflow.ellipsis,
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurface,
+                            color: theme.colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.w500,
                           ),
                         ),

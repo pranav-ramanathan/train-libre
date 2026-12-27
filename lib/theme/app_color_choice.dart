@@ -74,7 +74,6 @@ extension AppColorChoiceColors on AppColorChoice {
   }
 
   Color onPrimary({required Brightness brightness, required Color primary}) {
-    if (this == AppColorChoice.trainLibre) return Colors.black;
     if (this == AppColorChoice.monochrome) {
       return brightness == Brightness.light ? Colors.white : Colors.black;
     }

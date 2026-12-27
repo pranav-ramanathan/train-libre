@@ -93,9 +93,9 @@ class DesignConstants {
   );
 
   // === COLORS ===
-  static const Color summaryCardDarkMode = Color(0xFF1C1C1E);
-  static const Color summaryCardSecondaryDarkMode = Color(0xFF2C2C2E);
-  static const Color summaryCardSecondaryLightMode = Color(0xFFF2F2F7);
+  static const Color summaryCardDarkMode = Color(0xFF1D1D1D);
+  static const Color summaryCardSecondaryDarkMode = Color(0xFF242425);
+  static const Color summaryCardSecondaryLightMode = Color(0xFFF1F2F4);
 
   // === GLASSMORPHISM ===
   // Glassmorphic Component Sizes (Apple HIG Aligned)
@@ -208,7 +208,7 @@ class DesignConstants {
   /// RGB values towards black as alpha fades out, producing a visible dark
   /// seam right before the gradient disappears.
   static LinearGradient bottomVignetteGradient(bool isDark) {
-    final baseColor = isDark ? Colors.black : const Color(0xFFF2F2F7);
+    final baseColor = isDark ? Colors.black : const Color(0xFFF1F2F4);
     return LinearGradient(
       begin: Alignment.bottomCenter,
       end: Alignment.topCenter,
@@ -265,11 +265,11 @@ class DesignConstants {
   static LiquidGlassSettings liquidGlassSettings(bool isDark) =>
       isDark ? LiquidGlassSettings.ios27Dark : LiquidGlassSettings.ios27Light;
 
-  /// The primary brand color for Train Libre, sourced from the app icon.
-  static const Color brandAccentColor = Color(0xFFDDFF00);
+  /// Upstride accent for dark surfaces.
+  static const Color brandAccentColor = Color(0xFF65B7FF);
 
   /// A darkened version of the brand color for better contrast in Light Mode.
-  static const Color brandAccentColorLightMode = Color(0xFF8B9E00);
+  static const Color brandAccentColorLightMode = Color(0xFF0063B8);
 
   /// A rich, saturated red used for destructive actions and errors.
   /// Chosen for maximum visual impact: vivid, warm, and unmistakably urgent.
