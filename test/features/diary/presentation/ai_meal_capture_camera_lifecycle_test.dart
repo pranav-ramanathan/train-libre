@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:train_libre/services/ai_service.dart';
 import 'package:permission_handler_platform_interface/permission_handler_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -45,6 +47,7 @@ void main() {
   });
 
   setUp(() async {
+    FlutterSecureStorage.setMockInitialValues({});
     qrCalls.clear();
     db = AppDatabase(NativeDatabase.memory());
     DatabaseHelper.setDriftDb(db);
@@ -103,6 +106,33 @@ void main() {
   });
 
   group('AiMealCaptureScreen Camera Lifecycle', () {
+    testWidgets('Bonsai opens text entry without camera or photo actions', (
+      tester,
+    ) async {
+      FlutterSecureStorage.setMockInitialValues({
+        AiService.selectedProviderStorageKey: AiProvider.bonsai.name,
+      });
+      addTearDown(() => FlutterSecureStorage.setMockInitialValues({}));
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorObservers: [appRouteObserver],
+          locale: const Locale('en'),
+          localizationsDelegates: appLocalizationDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const AiMealCaptureScreen(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Bonsai 2 9B · Text'), findsOneWidget);
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.byIcon(LucideIcons.image), findsNothing);
+      expect(qrCalls, isEmpty);
+      await tester.enterText(find.byType(TextField), 'Two eggs');
+      await tester.pump();
+      expect(find.text('Analyze text'), findsOneWidget);
+    });
+
     testWidgets('suspends camera on nested route push and resumes on pop', (
       tester,
     ) async {

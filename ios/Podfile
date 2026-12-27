@@ -1,5 +1,5 @@
 # Globales Deployment Target für das gesamte iOS-Projekt definieren
-platform :ios, '15.0'
+platform :ios, '16.4'
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
@@ -40,9 +40,9 @@ post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
     
-    # Erzwinge iOS 15.0 für absolut alle Plugin-Targets, um Versions-Konflikte zu vermeiden
+    # Erzwinge iOS 16.4 für absolut alle Plugin-Targets, um Versions-Konflikte zu vermeiden
     target.build_configurations.each do |config|
-      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.4'
       config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= [
         '$(inherited)',
         'PERMISSION_MICROPHONE=1',

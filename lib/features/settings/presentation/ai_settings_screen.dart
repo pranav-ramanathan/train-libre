@@ -6,6 +6,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../generated/app_localizations.dart';
 import '../../../services/ai_service.dart';
+import '../../../services/bonsai_service.dart';
+import 'widgets/bonsai_settings.dart';
 import '../../../services/theme_service.dart';
 import '../../../util/design_constants.dart';
 import '../../../widgets/common/common.dart';
@@ -114,6 +116,7 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
     final isCloud =
         provider != AiProvider.ollama &&
         provider != AiProvider.custom &&
+        provider != AiProvider.bonsai &&
         provider != AiProvider.appleFoundation;
     final meta = AiService.instance.getProviderMetadata(provider);
     final effectiveModel = savedModel.isNotEmpty
@@ -184,6 +187,7 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
     final isCloud =
         provider != AiProvider.ollama &&
         provider != AiProvider.custom &&
+        provider != AiProvider.bonsai &&
         provider != AiProvider.appleFoundation;
     final meta = AiService.instance.getProviderMetadata(provider);
     final savedModel = await AiService.instance.getSelectedModel(provider);
@@ -437,6 +441,7 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
     final theme = Theme.of(context);
     final themeService = context.watch<ThemeService>();
     final aiEnabled = themeService.isAiEnabled;
+    final isBonsai = _selectedProvider == AiProvider.bonsai;
     final topPadding = MediaQuery.of(context).padding.top + kToolbarHeight;
 
     return Scaffold(
@@ -450,16 +455,19 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
         children: [
           AppInfoRow(
             title: l10n.aiSettingsInstructionTitle,
-            subtitle: l10n.aiSettingsInstructionBody,
+            subtitle: isBonsai
+                ? 'Bonsai runs on your device for chat and meal descriptions. Choose a vision model to analyze photos.'
+                : l10n.aiSettingsInstructionBody,
           ),
-          AppLinkRow(
-            title: l10n.aiSettingsSetupGuideTitle,
-            subtitle: l10n.aiSettingsSetupGuideBody,
-            onTap: () => launchUrl(
-              Uri.parse('https://ai.google.dev/gemini-api/docs/api-key'),
-              mode: LaunchMode.externalApplication,
+          if (!isBonsai)
+            AppLinkRow(
+              title: l10n.aiSettingsSetupGuideTitle,
+              subtitle: l10n.aiSettingsSetupGuideBody,
+              onTap: () => launchUrl(
+                Uri.parse('https://ai.google.dev/gemini-api/docs/api-key'),
+                mode: LaunchMode.externalApplication,
+              ),
             ),
-          ),
           const SizedBox(height: DesignConstants.spacingXL),
 
           AppSectionHeader(title: l10n.aiStatusAndFeaturesSectionTitle),
@@ -485,6 +493,7 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
             ),
           ),
           if (aiEnabled &&
+              !isBonsai &&
               _hasLidar &&
               _selectedProvider != AiProvider.appleFoundation) ...[
             AppSettingsRow.switchTile(
@@ -592,7 +601,8 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
                         : null,
                   ),
                 ],
-                if (_selectedProvider != AiProvider.ollama &&
+                if (!isBonsai &&
+                    _selectedProvider != AiProvider.ollama &&
                     _selectedProvider != AiProvider.custom &&
                     _selectedProvider != AiProvider.appleFoundation) ...[
                   Skeletonizer(
@@ -641,6 +651,12 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: 12),
+                      if (isBonsai)
+                        BonsaiSettings(
+                          service: BonsaiService.instance,
+                          onTest: _testConnection,
+                          isTesting: _isTesting,
+                        ),
                       if (_selectedProvider == AiProvider.ollama) ...[
                         TextField(
                           controller: _customModelController,
@@ -684,7 +700,8 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
                         ),
                         const SizedBox(height: 10),
                       ],
-                      if (_selectedProvider != AiProvider.ollama &&
+                      if (!isBonsai &&
+                          _selectedProvider != AiProvider.ollama &&
                           _selectedProvider != AiProvider.appleFoundation) ...[
                         TextField(
                           controller: _keyController,
@@ -729,45 +746,48 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
                         ),
                         const SizedBox(height: 12),
                       ],
-                      Row(
-                        children: [
-                          if (_selectedProvider !=
-                              AiProvider.appleFoundation) ...[
+                      if (!isBonsai)
+                        Row(
+                          children: [
+                            if (_selectedProvider !=
+                                AiProvider.appleFoundation) ...[
+                              Expanded(
+                                child: AppButton.primary(
+                                  onPressed: _saveApiKey,
+                                  label: _selectedProvider == AiProvider.ollama
+                                      ? 'Save Settings'
+                                      : l10n.aiSaveKey,
+                                  tooltip:
+                                      _selectedProvider == AiProvider.ollama
+                                      ? 'Save Settings'
+                                      : l10n.aiSaveKey,
+                                  icon: LucideIcons.save,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                            ],
                             Expanded(
-                              child: AppButton.primary(
-                                onPressed: _saveApiKey,
-                                label: _selectedProvider == AiProvider.ollama
-                                    ? 'Save Settings'
-                                    : l10n.aiSaveKey,
-                                tooltip: _selectedProvider == AiProvider.ollama
-                                    ? 'Save Settings'
-                                    : l10n.aiSaveKey,
-                                icon: LucideIcons.save,
+                              child: AppButton.secondary(
+                                isLoading: _isTesting,
+                                onPressed:
+                                    ((_hasKey ||
+                                            _selectedProvider ==
+                                                AiProvider.custom ||
+                                            _selectedProvider ==
+                                                AiProvider.ollama ||
+                                            _selectedProvider ==
+                                                AiProvider.appleFoundation) &&
+                                        !_isTesting)
+                                    ? _testConnection
+                                    : null,
+                                label: l10n.aiTestConnection,
+                                tooltip: l10n.aiTestConnection,
                               ),
                             ),
-                            const SizedBox(width: 10),
                           ],
-                          Expanded(
-                            child: AppButton.secondary(
-                              isLoading: _isTesting,
-                              onPressed:
-                                  ((_hasKey ||
-                                          _selectedProvider ==
-                                              AiProvider.custom ||
-                                          _selectedProvider ==
-                                              AiProvider.ollama ||
-                                          _selectedProvider ==
-                                              AiProvider.appleFoundation) &&
-                                      !_isTesting)
-                                  ? _testConnection
-                                  : null,
-                              label: l10n.aiTestConnection,
-                              tooltip: l10n.aiTestConnection,
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (_selectedProvider != AiProvider.appleFoundation) ...[
+                        ),
+                      if (!isBonsai &&
+                          _selectedProvider != AiProvider.appleFoundation) ...[
                         const SizedBox(height: 8),
                         Theme(
                           data: theme.copyWith(
@@ -917,7 +937,9 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
           // --- Privacy Disclosure ---
           AppInfoRow(
             title: l10n.aiPrivacySection,
-            subtitle: l10n.aiPrivacyDisclosure,
+            subtitle: isBonsai
+                ? 'Only the model download requires internet access. Bonsai processes prompts locally without cloud fallback. Access to saved records requires approval unless automatic approval is on.'
+                : l10n.aiPrivacyDisclosure,
           ),
           const BottomContentSpacer(),
         ],

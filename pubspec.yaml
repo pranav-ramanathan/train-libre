@@ -83,6 +83,8 @@ dependencies:
   speech_to_text: ^7.5.0
   cupertino_ui: any
   material_ui: ^1.14.0
+  llamadart: 0.37.0
+  llamadart_llama_cpp_flutter: 0.37.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -11,6 +11,12 @@ Set up an AI provider, photograph a meal or describe it by typing or voice dicta
 5. Under **Nutrition estimation method**, choose **Direct AI estimate** (the default) or **Local food catalog**. Direct estimates save estimated nutrition without finding catalog products; catalog mode matches suggestions to installed foods. Both require review. You can also hide the floating assistant independently with **Show floating AI assistant**; chat remains available from the Add menu.
 6. If needed, expand **Advanced Options** and adjust **Request Timeout**. Read the **Privacy** notice on this screen for what is sent for the selected provider.
 
+## Use Bonsai on iPhone
+
+In **Profile > Settings > AI Features**, choose **Bonsai 2 9B** under **Provider**. Tap **Download · 2.56 GB** on Wi-Fi and keep this screen open. Upstride downloads the [PrismML model](https://huggingface.co/prism-ml/Ternary-Bonsai-2-9B-gguf) separately from Bionic and verifies the file before use. Tap **Test** when the download finishes. Available memory can limit which iPhones can run it.
+
+Chat and typed meal descriptions run on the device without an API key or cloud fallback. To analyze photos, select a provider with image support. You can remove the model in AI Features. iOS may also clear the cached download when storage is low.
+
 ## Capture a meal
 
 1. In **Diary**, tap **+**, choose **add Food**, then tap the AI action beside the food search field. This opens **AI Meal Capture** when AI features are enabled.

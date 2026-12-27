@@ -6,10 +6,15 @@ import 'package:http/http.dart' as http;
 
 import '../../../services/ai/apple_foundation_service.dart';
 import '../../../services/ai_service.dart';
+import '../../../services/bonsai_service.dart';
 import 'assistant_image_attachment.dart';
 
 class AiUnsupportedImageException implements Exception {
   const AiUnsupportedImageException(this.message);
+
+  static const bonsai = AiUnsupportedImageException(
+    'Bonsai 2 9B accepts text only. Remove images and try again.',
+  );
   final String message;
 
   @override
@@ -41,7 +46,7 @@ class AiOverlayLiveChatService {
 
   static const String _defaultSystemPrompt =
       'Du bist ein hilfreicher, direkter KI-Assistent in der Fitness- und '
-      'Ernährungs-App Train Libre. Antworte natürlich, präzise und in der '
+      'Ernährungs-App Upstride. Antworte natürlich, präzise und in der '
       'Sprache des Nutzers.';
 
   /// Streams a chat response for [prompt] using the currently configured AI model.
@@ -95,6 +100,9 @@ class AiOverlayLiveChatService {
   /// the recipient without their knowledge.
   Future<AiOverlayChatConfiguration> resolveSelectedConfiguration() async {
     final provider = await AiService.instance.getSelectedProvider();
+    if (provider == AiProvider.bonsai) {
+      throw AiUnsupportedImageException.bonsai;
+    }
     if (provider == AiProvider.appleFoundation) {
       if (!await AppleFoundationService.instance.isAvailable()) {
         throw const AiUnsupportedFeatureException(
@@ -136,6 +144,10 @@ class AiOverlayLiveChatService {
   _resolveEffectiveProvider() async {
     final selected = await AiService.instance.getSelectedProvider();
 
+    if (selected == AiProvider.bonsai) {
+      // Never send a local request to a configured cloud fallback.
+      return (provider: selected, apiKey: '');
+    }
     if (selected == AiProvider.appleFoundation) {
       if (await AppleFoundationService.instance.isAvailable()) {
         return (provider: AiProvider.appleFoundation, apiKey: '');
@@ -227,8 +239,10 @@ class AiOverlayLiveChatService {
   }) async* {
     try {
       switch (provider) {
+        case AiProvider.bonsai:
         case AiProvider.appleFoundation:
-          yield* _streamAppleFoundation(
+          yield* _streamOnDevice(
+            provider: provider,
             prompt: prompt,
             history: history,
             images: images,
@@ -358,6 +372,7 @@ class AiOverlayLiveChatService {
           !modelRefreshAttempted &&
           provider != AiProvider.ollama &&
           provider != AiProvider.custom &&
+          provider != AiProvider.bonsai &&
           provider != AiProvider.appleFoundation &&
           RegExp(
             r'(model not found|model does not exist|unknown model|invalid model|model is not supported|not_found_error)',
@@ -388,13 +403,17 @@ class AiOverlayLiveChatService {
     }
   }
 
-  Stream<String> _streamAppleFoundation({
+  Stream<String> _streamOnDevice({
+    required AiProvider provider,
     required String prompt,
     required List<AiOverlayLiveChatTurn> history,
     required List<AssistantImagePayload> images,
     required Duration timeout,
     Future<void> Function()? onDispatch,
   }) async* {
+    if (provider == AiProvider.bonsai && images.isNotEmpty) {
+      throw AiUnsupportedImageException.bonsai;
+    }
     final fullPrompt = StringBuffer();
     if (history.isNotEmpty) {
       final recent = history.length > 6
@@ -414,6 +433,13 @@ class AiOverlayLiveChatService {
     }
 
     if (onDispatch != null) await onDispatch();
+    if (provider == AiProvider.bonsai) {
+      yield await BonsaiService.instance.generate(
+        systemPrompt: _defaultSystemPrompt,
+        prompt: fullPrompt.toString(),
+      );
+      return;
+    }
     final response = await AppleFoundationService.instance
         .generateMealJson(
           prompt: fullPrompt.toString(),

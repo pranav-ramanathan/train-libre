@@ -199,8 +199,9 @@ class CloudChatCoordinator extends ChangeNotifier {
     }
     try {
       final provider = await AiService.instance.getSelectedProvider();
-      if (provider == AiProvider.appleFoundation) {
-        return 'Apple Intelligence';
+      if (provider == AiProvider.appleFoundation ||
+          provider == AiProvider.bonsai) {
+        return AiService.instance.getProviderMetadata(provider).displayName;
       }
       final model = await AiService.instance.getSelectedModel(provider);
       if (model.isNotEmpty) {

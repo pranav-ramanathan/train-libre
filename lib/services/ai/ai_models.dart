@@ -11,6 +11,7 @@ enum AiProvider {
   ollama,
   custom,
   appleFoundation,
+  bonsai,
 }
 
 /// How the meal capture flow turns an AI result into diary items.

@@ -132,6 +132,7 @@ class _AiMealCaptureScreenState extends State<AiMealCaptureScreen>
   bool _barcodeDetectionEnabled = true;
   bool _hasLidar = false;
   bool _isAppleFoundationProvider = false;
+  bool _textOnly = false;
 
   /// True once the unified native session (preview + barcodes + photo + depth)
   /// is available. Only then does the separate scanner camera stay out of the
@@ -228,15 +229,15 @@ class _AiMealCaptureScreenState extends State<AiMealCaptureScreen>
       _onAiConfigurationChanged,
     );
     _checkDbStatus();
-    unawaited(_loadSelectedProvider());
-    unawaited(_prepareCamera());
+    final providerReady = _loadSelectedProvider(initial: true);
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted) return;
+      await providerReady;
+      if (!mounted || _textOnly) return;
       unawaited(_prewarmSelectedProvider());
       final tourCompleted = await AiMealCaptureTourService.instance
           .isTourCompleted();
-      if (!tourCompleted && mounted) {
+      if (!tourCompleted && mounted && !_textOnly) {
         _startTour();
       }
     });
@@ -247,22 +248,36 @@ class _AiMealCaptureScreenState extends State<AiMealCaptureScreen>
     unawaited(_prewarmSelectedProvider());
   }
 
-  Future<void> _loadSelectedProvider() async {
-    if (widget.analysisOverride != null) return;
-    try {
-      final provider = await AiService.instance.getSelectedProvider();
-      final isApple = provider == AiProvider.appleFoundation;
-      if (!mounted) return;
-      if (_isAppleFoundationProvider != isApple) {
-        setState(() {
-          _isAppleFoundationProvider = isApple;
-          if (isApple) {
-            _distanceGuidance.update(null);
-            _distanceHint = null;
-          }
-        });
+  Future<void> _loadSelectedProvider({bool initial = false}) async {
+    final provider = widget.analysisOverride == null
+        ? await AiService.instance.getSelectedProvider()
+        : null;
+    if (!mounted) return;
+    final isApple = provider == AiProvider.appleFoundation;
+    final textOnly = provider == AiProvider.bonsai;
+    final changed = _textOnly != textOnly;
+    if (_isAppleFoundationProvider != isApple || changed) {
+      setState(() {
+        _isAppleFoundationProvider = isApple;
+        _textOnly = textOnly;
+        if (textOnly) {
+          _showTextInput = true;
+          _isTourActive = false;
+        }
+        if (isApple || textOnly) {
+          _distanceGuidance.update(null);
+          _distanceHint = null;
+        }
+      });
+    }
+    if (textOnly) {
+      if (changed && !initial) {
+        await _suspendCamera();
+        _qrController = null;
       }
-    } catch (_) {}
+    } else if (initial || changed) {
+      unawaited(_prepareCamera());
+    }
   }
 
   Future<void> _prewarmSelectedProvider() async {
@@ -362,7 +377,7 @@ class _AiMealCaptureScreenState extends State<AiMealCaptureScreen>
   }
 
   Future<void> _refreshPermissionAndResumeCamera() async {
-    if (widget.cameraOverride != null) return;
+    if (_textOnly || widget.cameraOverride != null) return;
     final status = await Permission.camera.status;
     if (!mounted) return;
     if (!status.isGranted) {
@@ -422,7 +437,7 @@ class _AiMealCaptureScreenState extends State<AiMealCaptureScreen>
 
   /// Resumes active camera preview and depth/barcode hardware if the screen is currently active.
   Future<void> _resumeCamera() async {
-    if (_isCameraResuming) return;
+    if (_textOnly || _isCameraResuming) return;
     _isCameraSuspended = false;
     if (!mounted ||
         !_cameraPermission.isGranted ||
@@ -450,8 +465,9 @@ class _AiMealCaptureScreenState extends State<AiMealCaptureScreen>
       return;
     }
     await _detectIosSimulator();
+    if (!mounted || _textOnly) return;
     await _checkPermission();
-    if (!mounted || !_cameraPermission.isGranted) return;
+    if (!mounted || _textOnly || !_cameraPermission.isGranted) return;
     await _initCaptureSession();
   }
 
@@ -484,7 +500,7 @@ class _AiMealCaptureScreenState extends State<AiMealCaptureScreen>
   /// camera plus image picker everywhere else.
   Future<void> _initCaptureSession() async {
     final capability = await DepthScanChannel.instance.capability();
-    if (!mounted) return;
+    if (!mounted || _textOnly) return;
 
     setState(() {
       _hasLidar = capability.depthSupported;
@@ -835,6 +851,14 @@ class _AiMealCaptureScreenState extends State<AiMealCaptureScreen>
     if (!_hasInput || _isAnalyzing) {
       return;
     }
+    if (_textOnly && _images.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.aiChatImageUnsupported),
+        ),
+      );
+      return;
+    }
     final cancellation = AiCancellation();
     _activeCancellation = cancellation;
     await cancellation.run(_runAnalysis);
@@ -1117,7 +1141,10 @@ class _AiMealCaptureScreenState extends State<AiMealCaptureScreen>
           .getEffectiveMealNutritionMode(selectedProvider);
       final useDirectNutrition =
           nutritionMode == AiMealNutritionMode.directEstimate;
-      final cloudProvider = provider != 'ollama' && provider != 'custom';
+      // One Bonsai generation owns the local engine until it completes.
+      final canHedge = selectedProvider != AiProvider.ollama &&
+          selectedProvider != AiProvider.custom &&
+          selectedProvider != AiProvider.bonsai;
       final engine = AiMealValidationEngine(
         matchLoader: useDirectNutrition
             ? (item) async =>
@@ -1261,7 +1288,7 @@ class _AiMealCaptureScreenState extends State<AiMealCaptureScreen>
       }
 
       final runResult = await AiMealScanRunner(validationEngine: engine).run(
-        fastMode: fastMode && cloudProvider && widget.analysisOverride == null,
+        fastMode: fastMode && canHedge && widget.analysisOverride == null,
         automaticRepair: !useDirectNutrition && widget.analysisOverride == null,
         isCancelled: () => cancelled() || !mounted,
         onCandidateReady: (candidate) {
@@ -1461,7 +1488,7 @@ class _AiMealCaptureScreenState extends State<AiMealCaptureScreen>
           validationRunsTotalCount: validationRuns,
           repairLimitReached: validationOutcome.repairLimitReached,
           firstPassIssueCategories: categories,
-          fastMode: fastMode && cloudProvider,
+          fastMode: fastMode && canHedge,
           hedgeStarted: runResult.hedgeStarted,
         );
       }());
@@ -1679,12 +1706,13 @@ class _AiMealCaptureScreenState extends State<AiMealCaptureScreen>
       appBar: GlobalAppBar(
         title: l10n.aiScannerTitle,
         actions: [
-          IconButton(
-            icon: const Icon(LucideIcons.info, size: 20),
-            tooltip: l10n.aiCaptureTourReplayTooltip,
-            onPressed: _startTour,
-          ),
-          if (_hasLidar && !_isAppleFoundationProvider)
+          if (!_textOnly)
+            IconButton(
+              icon: const Icon(LucideIcons.info, size: 20),
+              tooltip: l10n.aiCaptureTourReplayTooltip,
+              onPressed: _startTour,
+            ),
+          if (_hasLidar && !_isAppleFoundationProvider && !_textOnly)
             Center(
               child: Padding(
                 padding: const EdgeInsets.only(right: 16),
@@ -1744,7 +1772,14 @@ class _AiMealCaptureScreenState extends State<AiMealCaptureScreen>
                             child: Stack(
                               fit: StackFit.expand,
                               children: [
-                                if (widget.cameraOverride != null)
+                                if (_textOnly)
+                                  Center(
+                                    child: Text(
+                                      'Bonsai 2 9B · ${l10n.aiCaptureTabText}',
+                                      style: theme.textTheme.titleMedium,
+                                    ),
+                                  )
+                                else if (widget.cameraOverride != null)
                                   widget.cameraOverride!.preview
                                 else if (!_cameraPermission.isGranted)
                                   const AiCameraFallbackView()
@@ -1803,7 +1838,8 @@ class _AiMealCaptureScreenState extends State<AiMealCaptureScreen>
                           ),
                         ),
                       ),
-                      if (!_isDictating) _buildScannerCameraActions(l10n),
+                      if (!_isDictating && !_textOnly)
+                        _buildScannerCameraActions(l10n),
                     ],
                   ),
                 ),
@@ -1889,7 +1925,7 @@ class _AiMealCaptureScreenState extends State<AiMealCaptureScreen>
                                 ),
 
                               // Expandable Text Input Row
-                              if (_showTextInput)
+                              if (_showTextInput || _textOnly)
                                 Padding(
                                   padding: const EdgeInsets.only(
                                     bottom: DesignConstants.spacingS,
@@ -2243,6 +2279,7 @@ class _AiMealCaptureScreenState extends State<AiMealCaptureScreen>
   }
 
   Widget _buildScannerBottomActions(AppLocalizations l10n) {
+    if (_textOnly) return Center(child: _buildMealVoiceControl(l10n));
     return Row(
       children: [
         Opacity(

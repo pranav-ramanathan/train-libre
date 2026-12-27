@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:train_libre/features/settings/presentation/ai_settings_screen.dart';
+import 'package:train_libre/features/settings/presentation/widgets/bonsai_settings.dart';
 import 'package:train_libre/generated/app_localizations.dart';
 import 'package:train_libre/services/ai_service.dart';
 import 'package:train_libre/services/theme_service.dart';
@@ -119,6 +120,31 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.widget<TextField>(field).obscureText, isTrue);
       expect(secureStore[key], 'test-only');
+    },
+  );
+
+  testWidgets(
+    'Bonsai has local model controls without API keys or photo options',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      SharedPreferences.setMockInitialValues({
+        'ai_enabled': true,
+        AiService.selectedProviderStorageKey: AiProvider.bonsai.name,
+      });
+      setupChannels(selectedProvider: AiProvider.bonsai);
+      await tester.pumpWidget(buildApp());
+      // The cache lookup uses native file I/O; only inspect the provider UI.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.byType(BonsaiSettings), findsOneWidget);
+      expect(find.textContaining('without cloud fallback'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Send LiDAR scale'), findsNothing);
+      expect(find.text('Nutrition estimation method'), findsOneWidget);
     },
   );
 

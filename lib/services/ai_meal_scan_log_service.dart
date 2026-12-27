@@ -295,6 +295,7 @@ class AiMealScanLogService extends ChangeNotifier {
         'ollama',
         'custom',
         'appleFoundation',
+        'bonsai',
       }.contains(value)
       ? value
       : 'unknown';

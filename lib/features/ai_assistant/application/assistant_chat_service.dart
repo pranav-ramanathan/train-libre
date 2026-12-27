@@ -127,6 +127,9 @@ class ConfiguredAssistantModelClient
   Future<void> validateImageSupport(AssistantModelIdentity identity) async {
     final config = identity.configuration;
     if (config == null) return;
+    if (config.provider == AiProvider.bonsai) {
+      throw AiUnsupportedImageException.bonsai;
+    }
     if (config.provider == AiProvider.appleFoundation &&
         !await AppleFoundationService.instance.supportsImageInput()) {
       throw const AiUnsupportedImageException(

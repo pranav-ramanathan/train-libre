@@ -19,6 +19,7 @@ import '../features/diary/domain/models/food_item.dart';
 import '../features/diary/domain/macro_entry_calculator.dart';
 import 'ai/apple_foundation_service.dart';
 import 'ai/ai_cancellation.dart';
+import 'bonsai_service.dart';
 
 part 'ai/ai_models.dart';
 part 'ai/ai_prompts.dart';
@@ -274,6 +275,16 @@ class AiService {
       supportsVision: true,
       supportsDynamicModelLoading: false,
     ),
+    AiProvider.bonsai: AiProviderMetadata(
+      provider: AiProvider.bonsai,
+      displayName: 'Bonsai 2 9B',
+      keyHint: 'On device',
+      defaultModel: 'bonsai-2-9b',
+      rankingHints: [],
+      emergencyFallbackModels: ['bonsai-2-9b'],
+      supportsVision: false,
+      supportsDynamicModelLoading: false,
+    ),
     AiProvider.appleFoundation: AiProviderMetadata(
       provider: AiProvider.appleFoundation,
       displayName: 'Apple Intelligence',
@@ -378,6 +389,7 @@ class AiService {
 
   /// Reads the stored API key for the given [provider].
   Future<String?> getApiKey(AiProvider provider) async {
+    if (provider == AiProvider.bonsai) return null;
     return _secureStorage.read(key: apiKeyStorageKeyFor(provider));
   }
 
@@ -393,6 +405,9 @@ class AiService {
 
   List<AiProviderMetadata> getSupportedProviders() =>
       _providerRegistry.values.where((p) {
+        if (p.provider == AiProvider.bonsai && (kIsWeb || !Platform.isIOS)) {
+          return false;
+        }
         if (p.provider == AiProvider.appleFoundation &&
             !kIsWeb &&
             !Platform.isIOS) {
@@ -451,7 +466,7 @@ class AiService {
   }
 
   Future<String> getSelectedModel(AiProvider provider) async {
-    if (provider == AiProvider.appleFoundation) {
+    if (provider == AiProvider.appleFoundation || provider == AiProvider.bonsai) {
       return getProviderMetadata(provider).defaultModel;
     }
     if (provider == AiProvider.ollama || provider == AiProvider.custom) {
@@ -470,8 +485,8 @@ class AiService {
   /// Returns a clean, user-facing display name for the currently active model.
   Future<String> getActiveModelDisplayName() async {
     final provider = await getSelectedProvider();
-    if (provider == AiProvider.appleFoundation) {
-      return 'Apple Intelligence';
+    if (provider == AiProvider.appleFoundation || provider == AiProvider.bonsai) {
+      return getProviderMetadata(provider).displayName;
     }
     final modelId = await getSelectedModel(provider);
     if (provider == AiProvider.custom) {
@@ -1177,7 +1192,15 @@ Please provide an updated analysis incorporating the user's feedback. Return the
   /// Tests whether the API key is valid by sending a minimal request.
   Future<bool> testConnection() async {
     try {
-      if (await getSelectedProvider() == AiProvider.appleFoundation) {
+      final provider = await getSelectedProvider();
+      if (provider == AiProvider.bonsai) {
+        final response = await BonsaiService.instance.generate(
+          systemPrompt: 'Answer briefly.',
+          prompt: 'Reply with OK.',
+        );
+        return response.trim().isNotEmpty;
+      }
+      if (provider == AiProvider.appleFoundation) {
         await analyzeDirectNutritionText('100g Apfel', languageCode: 'de');
         return true;
       }
@@ -1342,6 +1365,11 @@ Use only the candidate IDs supplied for that particular item. If none are suppli
         throw const AiCancelledException();
       }
       final providerEnum = await getSelectedProvider();
+      if (providerEnum == AiProvider.bonsai && (images?.isNotEmpty ?? false)) {
+        throw const AiUnsupportedFeatureException(
+          'Bonsai 2 9B accepts text only. Remove photos and describe your meal.',
+        );
+      }
       if (providerEnum == AiProvider.appleFoundation &&
           images != null &&
           images.isNotEmpty &&
@@ -1351,6 +1379,7 @@ Use only the candidate IDs supplied for that particular item. If none are suppli
       String? apiKey;
       final isOfflineProvider = providerEnum == AiProvider.ollama ||
           providerEnum == AiProvider.custom ||
+          providerEnum == AiProvider.bonsai ||
           providerEnum == AiProvider.appleFoundation;
       if (!isOfflineProvider) {
         apiKey = await getApiKey(providerEnum);
@@ -1383,6 +1412,13 @@ Use only the candidate IDs supplied for that particular item. If none are suppli
 
       final _AiRawResponse rawResult;
       switch (providerEnum) {
+        case AiProvider.bonsai:
+          final response = await BonsaiService.instance.generate(
+            systemPrompt: systemPrompt,
+            prompt: userContent,
+          );
+          rawResult = _AiRawResponse(response, null);
+          break;
         case AiProvider.appleFoundation:
           final timeout = Duration(seconds: await getAiTimeoutSeconds());
           final response = directNutritionGuided
@@ -1499,7 +1535,7 @@ Use only the candidate IDs supplied for that particular item. If none are suppli
       }
 
       usageCollector?.finishRequest(rawResult.usage, requestId: usageRequestId);
-      if (kDebugMode) {
+      if (kDebugMode && providerEnum != AiProvider.bonsai) {
         debugPrint(
           '[AiService] Provider ($providerEnum, model: $model) raw output:\n${rawResult.text}',
         );
@@ -1514,7 +1550,7 @@ Use only the candidate IDs supplied for that particular item. If none are suppli
             caseSensitive: false,
           ).hasMatch(e.message)) {
         final provider = await getSelectedProvider();
-        if (provider != AiProvider.ollama && provider != AiProvider.custom) {
+        if (getProviderMetadata(provider).supportsDynamicModelLoading) {
           final rejected = await getSelectedModel(provider);
           final options = await loadModelOptions(provider);
           final alternatives = options.options.where(
