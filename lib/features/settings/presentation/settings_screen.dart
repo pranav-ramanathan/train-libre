@@ -1,3 +1,4 @@
+import '../../fitness_mcp/bridge_screen.dart';
 import '../../../widgets/common/app_scrollbar.dart';
 
 import 'dart:async';
@@ -592,6 +593,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (context) => const AiSettingsScreen(),
+                      ),
+                    );
+                  },
+                  wrapInCard: false,
+                ),
+                _buildNavigationCard(
+                  context: context,
+                  icon: LucideIcons.database,
+                  title: 'Fitness MCP',
+                  subtitle: 'Connect your assistant and review changes',
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const FitnessBridgeScreen(),
                       ),
                     );
                   },
