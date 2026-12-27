@@ -1726,11 +1726,18 @@ class _MealCardState extends State<_MealCard> {
                             0,
                             (sum, item) => sum + item.totalCalories.round(),
                           );
-                      int kcalOfMeal(String id) =>
-                          kcalOfGroup(groupedByMealEntry[id] ?? const []) +
-                          kcalOfMacroGroup(
-                            groupedMacrosByMealEntry[id] ?? const [],
-                          );
+                      final mealKcalById = <String, int>{
+                        for (final id in {
+                          ...groupedByMealEntry.keys,
+                          ...groupedMacrosByMealEntry.keys,
+                        })
+                          id:
+                              kcalOfGroup(groupedByMealEntry[id] ?? const []) +
+                              kcalOfMacroGroup(
+                                groupedMacrosByMealEntry[id] ?? const [],
+                              ),
+                      };
+                      int kcalOfMeal(String id) => mealKcalById[id] ?? 0;
 
                       for (final group in groupedByMealEntry.values) {
                         group.sort((a, b) => kcalOf(b).compareTo(kcalOf(a)));

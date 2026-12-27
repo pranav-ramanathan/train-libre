@@ -20,7 +20,9 @@ class BonsaiDownload {
         Uri.parse(_url),
         2556640128,
         '1f884aa56aacd2bbbb2e4b7abaead2b1102b74a9c75a23fc33dab916813a384d',
-        getApplicationCacheDirectory,
+        Platform.isAndroid
+            ? getApplicationSupportDirectory
+            : getApplicationCacheDirectory,
       );
 
   BonsaiDownload._(this._uri, this._size, this._digest, this._directory);

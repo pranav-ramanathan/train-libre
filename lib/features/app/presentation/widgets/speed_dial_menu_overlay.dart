@@ -135,17 +135,21 @@ class SpeedDialMenuOverlay extends StatelessWidget {
       builder: (context, controls) {
         final v = _safe01(animation.value);
         if (v == 0) return const SizedBox.shrink();
+        final scrim = ColoredBox(
+          color: Colors.black.withValues(alpha: 0.4 * v * v),
+        );
+        final isAndroid = Theme.of(context).platform == TargetPlatform.android;
         return Stack(
           children: [
             Positioned.fill(
               child: GestureDetector(
                 onTap: onClose,
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 6 * v, sigmaY: 6 * v),
-                  child: ColoredBox(
-                    color: Colors.black.withValues(alpha: 0.4 * v * v),
-                  ),
-                ),
+                child: isAndroid
+                    ? scrim
+                    : BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 6 * v, sigmaY: 6 * v),
+                        child: scrim,
+                      ),
               ),
             ),
             controls!,

@@ -1320,7 +1320,12 @@ class NoGlowScrollBehavior extends ScrollBehavior {
 
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) {
-    // iOS-Style: Bouncing, on every platform.
+    if (Theme.of(context).platform == TargetPlatform.android) {
+      return const ClampingScrollPhysics(
+        parent: RangeMaintainingScrollPhysics(),
+      );
+    }
+    // iOS-Style: Bouncing, on Apple platforms.
     //
     // This is UIScrollView's own feel, not an approximation of it:
     // [BouncingScrollPhysics] defaults to `ScrollDecelerationRate.normal`,

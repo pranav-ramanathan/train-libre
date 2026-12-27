@@ -5,10 +5,14 @@ package com.rfivesix.trainlibre
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.os.Bundle
 import android.provider.DocumentsContract
 import android.util.Log
+import android.view.WindowManager.LayoutParams
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.ActivityCompat
+import androidx.core.view.WindowCompat
 import androidx.documentfile.provider.DocumentFile
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
@@ -53,6 +57,42 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 
 class MainActivity : FlutterActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                } else {
+                    LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                }
+            }
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                display?.let { activityDisplay ->
+                    val current = activityDisplay.mode
+                    activityDisplay.supportedModes
+                        .filter {
+                            it.physicalWidth == current.physicalWidth &&
+                                it.physicalHeight == current.physicalHeight
+                        }
+                        .maxByOrNull { it.refreshRate }
+                        ?.let { fastest ->
+                            window.attributes = window.attributes.apply {
+                                preferredDisplayModeId = fastest.modeId
+                            }
+                        }
+                }
+            } catch (e: RuntimeException) {
+                Log.w("MainActivity", "Could not prefer the highest refresh rate", e)
+            }
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         RestTimerSound.appVisible = true
@@ -302,8 +342,9 @@ class MainActivity : FlutterActivity() {
                                     output.write(buffer, 0, count)
                                 }
                             }
+                            val decoded = output.toString(Charsets.UTF_8.name())
                             withContext(Dispatchers.Main) {
-                                result.success(output.toString(Charsets.UTF_8.name()))
+                                result.success(decoded)
                             }
                         } catch (error: Exception) {
                             withContext(Dispatchers.Main) {

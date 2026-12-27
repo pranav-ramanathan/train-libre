@@ -1523,11 +1523,13 @@ class _MainScreenState extends State<MainScreen>
     // the system Scaffold does not automatically inset floating Snackbars.
     // By providing a transparent dummy bottomNavigationBar, ScaffoldMessenger
     // will natively push up all Snackbars (including those from settings).
+    final double bottomInset = MediaQuery.paddingOf(context).bottom;
     final double dynamicBottomPadding = isWorkoutRunning
         ? (DesignConstants.bottomNavigationBarHeight +
               DesignConstants.workoutOverlayHeight +
+              bottomInset +
               48.0)
-        : (DesignConstants.bottomNavigationBarHeight + 48.0);
+        : (DesignConstants.bottomNavigationBarHeight + bottomInset + 48.0);
 
     return Stack(
       children: [

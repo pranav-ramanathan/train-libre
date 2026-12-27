@@ -405,7 +405,8 @@ class AiService {
 
   List<AiProviderMetadata> getSupportedProviders() =>
       _providerRegistry.values.where((p) {
-        if (p.provider == AiProvider.bonsai && (kIsWeb || !Platform.isIOS)) {
+        if (p.provider == AiProvider.bonsai &&
+            (kIsWeb || !(Platform.isIOS || Platform.isAndroid))) {
           return false;
         }
         if (p.provider == AiProvider.appleFoundation &&

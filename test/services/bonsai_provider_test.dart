@@ -22,11 +22,14 @@ void main() {
     await service.setSelectedProvider(provider);
   });
 
-  test('Bonsai has one fixed, text-only model on iOS', () async {
+  test('Bonsai has one fixed, text-only model on iOS and Android', () async {
     final meta = service.getProviderMetadata(provider);
     expect(meta.supportsVision, isFalse);
     expect(meta.supportsDynamicModelLoading, isFalse);
-    expect(service.getSupportedProviders().contains(meta), Platform.isIOS);
+    expect(
+      service.getSupportedProviders().contains(meta),
+      Platform.isIOS || Platform.isAndroid,
+    );
     await service.setSelectedModel(provider, 'another-model');
     expect(await service.getSelectedModel(provider), 'bonsai-2-9b');
     expect(await service.getActiveModelDisplayName(), 'Bonsai 2 9B');

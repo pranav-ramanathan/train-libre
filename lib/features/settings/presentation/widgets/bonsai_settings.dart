@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -84,10 +85,13 @@ class _BonsaiSettingsState extends State<BonsaiSettings>
   }
 
   Future<void> _remove() async {
+    final isIos = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
     final confirmed = await showDeleteConfirmation(
       context,
       title: 'Remove Bonsai 2 9B?',
-      content: 'This removes only the model from this app. Your logs and any Bionic downloads stay on your device.',
+      content: isIos
+          ? 'This removes only the model from this app. Your logs and any Bionic downloads stay on your device.'
+          : 'This removes only the on-device model from this app. Your workout and nutrition logs stay on your device.',
     );
     if (!mounted || !confirmed) return;
     setState(() {
@@ -148,7 +152,9 @@ class _BonsaiSettingsState extends State<BonsaiSettings>
           ),
         ] else if (_installed == false) ...[
           Text(
-            'Bionic stores its models separately. Download a copy for this app over Wi-Fi and keep this screen open until verification finishes.',
+            !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
+                ? 'Bionic stores its models separately. Download a copy for this app over Wi-Fi and keep this screen open until verification finishes.'
+                : 'Download an on-device copy for this app over Wi-Fi and keep this screen open until verification finishes.',
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: 12),
