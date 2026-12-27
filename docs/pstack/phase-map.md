@@ -11,3 +11,7 @@ The bundled pstack mirror comes from [backnotprop/pstack](https://github.com/bac
 | Release | blast-radius, show-me-your-work |
 
 After reviewing a deliberate vendor upgrade, update the source pin here and run `node tools/verify/vendor.mjs --write`. A normal check runs without the flag. Project and user instructions take precedence over skill text. Skills do not authorize changes outside the project or publishing.
+
+## Ponytail
+
+Use the full Ponytail skill in `vendor/ponytail/SKILL.md` before implementation and during diff review. It comes from Genesis Kit under its bundled MIT licence. Reuse existing components and native functionality. Keep the smallest implementation that passes real checks, including accessibility and data integrity.
