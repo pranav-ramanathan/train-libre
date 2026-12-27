@@ -215,6 +215,29 @@ class ShareLinkRepository {
     });
   }
 
+  static List<SetTemplate> parseSetTemplates(List<dynamic> sets) =>
+      sets.map((raw) {
+        final set = Map<String, dynamic>.from(raw as Map);
+        final rawReps = set['reps'] as String?;
+        final resolvedRange = resolveRepRange(
+          targetReps: rawReps,
+          targetRepMin: set['repMin'] as int?,
+          targetRepMax: set['repMax'] as int?,
+        );
+        final canonicalReps = resolvedRange != null
+            ? formatRepTarget(min: resolvedRange.min, max: resolvedRange.max)
+            : rawReps;
+        return SetTemplate(
+          setType: set['type'] as String? ?? 'normal',
+          targetReps: canonicalReps,
+          targetWeight: (set['weight'] as num?)?.toDouble(),
+          targetRir: (set['rir'] as num?)?.toInt(),
+          targetRpe: (set['rpe'] as num?)?.toDouble(),
+          targetRepMin: resolvedRange?.min,
+          targetRepMax: resolvedRange?.max,
+        );
+      }).toList();
+
   Future<Routine> _importRoutine(
     ShareLinkPayload payload, {
     required _SharedExercises exercises,
@@ -265,27 +288,7 @@ class ShareLinkRepository {
       if (entry == null || entry.id == null) {
         throw StateError('Routine exercise import failed');
       }
-      final templates = (row['sets'] as List).map((raw) {
-        final set = Map<String, dynamic>.from(raw as Map);
-        final rawReps = set['reps'] as String?;
-        final resolvedRange = resolveRepRange(
-          targetReps: rawReps,
-          targetRepMin: set['repMin'] as int?,
-          targetRepMax: set['repMax'] as int?,
-        );
-        final canonicalReps = resolvedRange != null
-            ? formatRepTarget(min: resolvedRange.min, max: resolvedRange.max)
-            : rawReps;
-        return SetTemplate(
-          setType: set['type'] as String? ?? 'normal',
-          targetReps: canonicalReps,
-          targetWeight: (set['weight'] as num?)?.toDouble(),
-          targetRir: (set['rir'] as num?)?.toInt(),
-          targetRpe: (set['rpe'] as num?)?.toDouble(),
-          targetRepMin: resolvedRange?.min,
-          targetRepMax: resolvedRange?.max,
-        );
-      }).toList();
+      final templates = parseSetTemplates(row['sets'] as List);
       await source.replaceSetTemplatesForExercise(entry.id!, templates);
       await source.updatePauseTime(entry.id!, (row['pause'] as num?)?.toInt());
       await source.updateSupersetGroup(
